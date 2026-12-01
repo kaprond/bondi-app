@@ -102,8 +102,8 @@ function Shell() {
   const { streak } = stats;
   const [setup, setSetup] = useState(false);
   const [warmup, setWarmup] = useState(false);
-  // Ask for App Tracking Transparency once the user is past onboarding (iOS only, once).
-  useEffect(() => { if (setup || warmup) return; const t = setTimeout(askTrackingOnce, 4000); return () => clearTimeout(t); }, [setup, warmup]);
+  // App Tracking Transparency: ask on first launch, before onboarding or any data (iOS only).
+  useEffect(() => { askTrackingOnce(); }, []);
   const [poolIntent, setPoolIntent] = useState<{ friendId: string; n: number } | undefined>();
   const [openPool, setOpenPool] = useState<{ id: string; n: number } | undefined>();
   const [openCrew, setOpenCrew] = useState<{ id: string; n: number } | undefined>();
