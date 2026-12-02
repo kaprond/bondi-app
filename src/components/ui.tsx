@@ -70,7 +70,7 @@ export function PillButton({ label, onPress, disabled, busy, variant = 'brand', 
   return (
     <Pressable onPress={onPress ? () => { haptic.press(); onPress(); } : undefined} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={label}
       style={({ pressed }) => [{ borderRadius: radius.pill, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
-        variant === 'white' && shadow.button, variant === 'white' && { borderWidth: 2, borderColor: colors.ink }, variant === 'ghost' && { borderWidth: 2, borderColor: colors.ink }, style]}>
+        variant === 'white' && shadow.button, variant === 'white' && { borderWidth: 2, borderColor: colors.brand }, variant === 'ghost' && { borderWidth: 2, borderColor: colors.brand }, style]}>
       <LinearGradient colors={grad[variant]} style={styles.pill}>
         {busy ? <ActivityIndicator color={fg} /> : (
           <View style={styles.pillRow}>{icon}<Text style={[styles.pillText, { color: fg }]}>{label}</Text></View>
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   pill: { borderRadius: radius.pill, paddingVertical: 15, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   pillRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pillText: { fontFamily: fonts.bodyBold, fontSize: 17 },
-  chip: { flexGrow: 1, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.ink, alignItems: 'center' },
+  chip: { flexGrow: 1, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.line, alignItems: 'center' },
   chipOn: { backgroundColor: colors.brand, borderColor: colors.brand },
   chipText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.deep },
   eyebrow: { alignSelf: 'flex-start', backgroundColor: colors.brandSoft, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 4 },

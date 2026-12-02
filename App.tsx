@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { askTrackingOnce } from './src/att';
 import { Invite, parseInvite, parseOpen } from './src/deeplink';
 import { FlatList, LayoutChangeEvent, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +33,7 @@ import { SetupProfile } from './src/components/SetupProfile';
 import { LIVE, rpc } from './src/backend';
 import { befriendInviter, refreshSocial, friendList, incomingList, inviteCode, inviteLink, syncMyStats, useSocial } from './src/social';
 import { H, T } from './src/components/ui';
+import { TabIcon } from './src/components/TabIcon';
 import { BlobBanner } from './src/components/Blob';
 import { BarTone, TopBar } from './src/components/TopBar';
 import { Welcome } from './src/components/Welcome';
@@ -41,14 +43,14 @@ import { setScreen } from './src/errors';
 import { track } from './src/track';
 import { recordShare, setSound, useStats } from './src/session';
 import { Toast } from './src/components/Toast';
-import { colors, radius } from './src/theme';
+import { colors, radius, shadow } from './src/theme';
 import { FeedClip, Side, Stake } from './src/types';
 
 type Tab = 'feed' | 'pools' | 'create' | 'friends' | 'me';
 /** Launch: friend pools first. Flip to true to bring back the clip feed, posting and missions. */
 export const CLIPS_LIVE = true;
 const TABS: readonly (readonly [Tab, string, string])[] = CLIPS_LIVE
-  ? [['pools', 'pools', 'trophy'], ['feed', 'clips', 'play-circle'], ['create', 'post', 'add-circle'], ['friends', 'friends', 'people'], ['me', 'me', 'person-circle']]
+  ? [['pools', 'pools', 'trophy'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']]
   : [['pools', 'pools', 'trophy'], ['friends', 'friends', 'people'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']];
 const AGE_KEY = 'bondi.ageConfirmed';
 const INSTALL_KEY = 'bondi.installAsked';
@@ -100,6 +102,8 @@ function Shell() {
   const { streak } = stats;
   const [setup, setSetup] = useState(false);
   const [warmup, setWarmup] = useState(false);
+  // App Tracking Transparency: ask on first launch, before onboarding or any data (iOS only).
+  useEffect(() => { askTrackingOnce(); }, []);
   const [poolIntent, setPoolIntent] = useState<{ friendId: string; n: number } | undefined>();
   const [openPool, setOpenPool] = useState<{ id: string; n: number } | undefined>();
   const [openCrew, setOpenCrew] = useState<{ id: string; n: number } | undefined>();
@@ -219,8 +223,8 @@ function Shell() {
     if (!invite || ageOk !== true || setup) return;
     clearInviteFromUrl();
     if (invite.code === inviteCode() || invite.crew || invite.pool) return; // crew/pool links connect you themselves
-    const p = befriendInviter(invite.from, { request: true });
-    setToast({ id: Date.now(), text: LIVE ? `friend request sent to @${p.handle}` : `you and @${p.handle} are friends now` });
+    const p = befriendInviter(invite.from, { request: true, code: invite.code });
+    setToast({ id: Date.now(), text: `you and @${p.handle} are friends now 🤝` });
   }, [invite, ageOk]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The dared clip is gone from your feed when you already called it.
@@ -285,7 +289,7 @@ function Shell() {
     if (!invite) return;
     clearInviteFromUrl();
     if (invite.code === inviteCode()) return;
-    const p = befriendInviter(invite.from);
+    const p = befriendInviter(invite.from, { code: invite.code });
     try {
       setBalance(await api.redeemInvite(invite.code));
       setToast({ id: Date.now(), text: `+10 from @${p.handle}’s invite. you’re friends now` });
@@ -333,8 +337,8 @@ function Shell() {
     <View style={[{ flex: 1 }, wide && styles.wideCol]}>
       <View style={{ flex: 1 }}>
         {tab === 'pools' && <PoolsScreen renderBar={renderBar} intent={poolIntent} openPool={openPool} openCrew={openCrew} onBalance={async () => setBalance(await api.getBalance())} />}
-        {tab === 'create' && <CreatorScreen renderBar={renderBar} onBalance={setBalance} />}
-        {tab === 'friends' && <FriendsScreen renderBar={renderBar} onPoolWith={(friendId) => { setPoolIntent({ friendId, n: Date.now() }); setTab('pools'); }} />}
+        {tab === 'create' && <CreatorScreen renderBar={renderBar} onBalance={setBalance} onBack={() => setTab('feed')} />}
+        {tab === 'friends' && <FriendsScreen renderBar={renderBar} onBack={() => setTab('me')} onPoolWith={(friendId) => { setPoolIntent({ friendId, n: Date.now() }); setTab('pools'); }} />}
         {tab === 'me' && <ProfileScreen renderBar={renderBar} balance={balance} daily={daily} onClaim={claim} onFriends={() => setTab('friends')} onDeleted={accountDeleted} />}
         {!CLIPS_LIVE && tab === 'feed' && <ClipsSoon topInset={insets.top} onPools={() => setTab('pools')} onInvite={async () => {
           const r = await shareText(`come play LetsJam with me. friend pools with free coins, no cash. we both get 10 coins.`, inviteLink());
@@ -366,6 +370,12 @@ function Shell() {
         </View>
 
         {tab === 'feed' && <View style={styles.header} pointerEvents="box-none">{renderBar('media')}</View>}
+        {tab === 'feed' && CLIPS_LIVE && (
+          <Pressable onPress={() => setTab('create')} style={[styles.postBtn, { top: insets.top + 70 }]} accessibilityRole="button" accessibilityLabel="post a clip" hitSlop={8}>
+            <Ionicons name="add" size={18} color={colors.white} />
+            <T weight="bold" size={13} color={colors.white}>post</T>
+          </Pressable>
+        )}
         {showDaily && daily && !daily.claimed && <DailyReward daily={daily} onClaim={claim} onLater={() => setShowDaily(false)} />}
         {missionsOpen && <MissionsSheet claimed={claimed.day === dayKey() ? claimed.ids : []} onClose={() => setMissionsOpen(false)} />}
         {leagueOpen && <LeagueScreen topInset={insets.top} onClose={() => setLeagueOpen(false)} />}
@@ -376,15 +386,17 @@ function Shell() {
 
       <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {TABS.map(([key, label, icon]) => {
-          const on = tab === key;
-          const dot = key === 'friends' ? incomingList().length : 0;
+          const on = tab === key || (tab === 'create' && key === 'feed') || (tab === 'friends' && key === 'me');
+          const dot = key === (CLIPS_LIVE ? 'me' : 'friends') ? incomingList().length : 0;
           const soon = !CLIPS_LIVE && key === 'feed';
           return (
             <Pressable key={key} onPress={() => { setTab(key); if (key !== 'pools') setPoolIntent(undefined); }} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={soon ? 'clips, coming soon' : undefined}>
               {dot > 0 && <View style={styles.dot}><T size={10} weight="bold" color={colors.white}>{dot}</T></View>}
               {soon && <View style={styles.soon}><T size={9} weight="bold" color={colors.deepFixed}>soon</T></View>}
-              <Ionicons name={(on ? icon : `${icon}-outline`) as keyof typeof Ionicons.glyphMap} size={24} color={on ? colors.brand : colors.muted} />
-              <T weight="bold" size={12} color={on ? colors.brand : colors.muted}>{label}</T>
+              <View style={[styles.tabPill, on && styles.tabPillOn]}>
+                <TabIcon name={key} color={on ? colors.white : colors.muted} on={on} />
+                <T weight="bold" size={11} color={on ? colors.white : colors.muted} style={styles.tabLabel}>{label}</T>
+              </View>
             </Pressable>
           );
         })}
@@ -437,9 +449,13 @@ const styles = StyleSheet.create({
   wideRoot: { backgroundColor: colors.royal, alignItems: 'center' },
   wideCol: { width: '100%', maxWidth: 680, backgroundColor: colors.cloud },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
-  tabs: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  dot: { position: 'absolute', top: -4, left: '56%', zIndex: 1, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
+  postBtn: { position: 'absolute', left: 16, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.white, borderRadius: radius.pill, paddingLeft: 8, paddingRight: 12, paddingVertical: 5, ...shadow.button },
+  tabs: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, paddingHorizontal: 10 },
+  tab: { flex: 1, alignItems: 'center' },
+  tabPill: { alignItems: 'center', gap: 3, paddingHorizontal: 18, paddingTop: 6, paddingBottom: 5, borderRadius: 18 },
+  tabPillOn: { backgroundColor: colors.brand },
+  tabLabel: { textTransform: 'uppercase', letterSpacing: 0.8 },
+  dot: { position: 'absolute', top: -2, left: '58%', borderWidth: 2, borderColor: colors.white, zIndex: 1, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
   soon: { position: 'absolute', top: -6, left: '54%', zIndex: 1, backgroundColor: colors.yellow, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 },
   soonPill: { backgroundColor: colors.yellow, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   end: { backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },

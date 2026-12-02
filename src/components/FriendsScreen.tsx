@@ -19,7 +19,7 @@ import { PersonSheet } from './PersonSheet';
 import { Rival, useRivals } from '../rivals';
 import { poolsSnapshot } from './PoolsScreen';
 
-export function FriendsScreen({ renderBar, onPoolWith }: { renderBar: RenderBar; onPoolWith: (friendId: string) => void }) {
+export function FriendsScreen({ renderBar, onPoolWith, onBack }: { renderBar: RenderBar; onPoolWith: (friendId: string) => void; onBack?: () => void }) {
   const rivals = useRivals(poolsSnapshot);
   useSocial();
   const [q, setQ] = useState('');
@@ -45,6 +45,7 @@ export function FriendsScreen({ renderBar, onPoolWith }: { renderBar: RenderBar;
       <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <BlobHeader>{renderBar('media')}
 <View style={styles.band}>
+          {onBack && <Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel="back to me" hitSlop={10}><Ionicons name="chevron-back" size={20} color={colors.ink} /><T weight="bold" color={colors.ink}>me</T></Pressable>}
           <H size={40} color={colors.ink}>your <H size={40} color={colors.white} style={pop}>people</H></H>
           <T weight="bold" color={colors.ink} size={16}>invite a friend · you both get +10</T>
           <View style={styles.inviteRow}>

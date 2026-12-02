@@ -7,7 +7,7 @@ import { openLeague } from '../bus';
 import { LeagueCard } from './LeagueScreen';
 import { Daily, dailyAmount } from '../api';
 import { shareText } from '../share';
-import { AVATAR_COLORS, AVATAR_EMOJI, crewList, friendList, inviteCode, inviteLink, me, updateProfile, useSocial } from '../social';
+import { AVATAR_COLORS, AVATAR_EMOJI, crewList, friendList, incomingList, inviteCode, inviteLink, me, updateProfile, useSocial } from '../social';
 import { colors, fonts, radius, shadow } from '../theme';
 import { Coin, Eyebrow, H, PillButton, T } from './ui';
 import { useMyTitles } from '../titles';
@@ -71,6 +71,15 @@ export function ProfileScreen({ renderBar, balance, daily, onClaim, onFriends, o
       </View></BlobHeader>
 
       <View style={styles.body}>
+        <Pressable onPress={onFriends} style={styles.friendsCard} accessibilityRole="button" accessibilityLabel="friends and crews">
+          <View style={styles.friendsIcon}><Ionicons name="people" size={22} color={colors.brand} /></View>
+          <View style={{ flex: 1 }}>
+            <T weight="bold" size={16} color={colors.deep}>friends & crews</T>
+            <T size={13} color={colors.muted}>{nFriends} friends · {crewList().length} crews · invite people</T>
+          </View>
+          {incomingList().length > 0 && <View style={styles.reqDot}><T size={11} weight="bold" color={colors.white}>{incomingList().length}</T></View>}
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+        </Pressable>
         <View style={styles.balance}>
           <View style={styles.between}>
             <T weight="bold" color={colors.white}>your coins</T>
@@ -305,6 +314,9 @@ const styles = StyleSheet.create({
   me: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   edit: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5, marginTop: 6 },
   social: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.18)', alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 6 },
+  friendsCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.card, padding: 14, ...shadow.soft },
+  friendsIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' },
+  reqDot: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
   balance: { backgroundColor: colors.brand, borderRadius: radius.card, padding: 18, gap: 10, ...shadow.soft },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8 },

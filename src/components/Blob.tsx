@@ -27,8 +27,8 @@ export function HeroBlock({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
-  header: { overflow: 'hidden', borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: colors.hero, borderBottomWidth: 3, borderColor: colors.ink },
-  banner: { width: '100%', maxWidth: 420, aspectRatio: 2.8, borderRadius: 28, backgroundColor: colors.sky, borderWidth: 3, borderColor: colors.ink,
+  header: { overflow: 'hidden', borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: colors.hero },
+  banner: { width: '100%', maxWidth: 420, aspectRatio: 2.8, borderRadius: 28, backgroundColor: colors.sky, borderWidth: 0,
     shadowColor: colors.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 8, height: 8 }, elevation: 6, alignItems: 'center', justifyContent: 'center' },
   bannerText: { fontFamily: fonts.displayHeavy, fontSize: 64, letterSpacing: -2.5, color: colors.inkFixed },
   hero: { alignSelf: 'center', borderRadius: 36, backgroundColor: colors.sky, padding: 24, justifyContent: 'flex-end',
