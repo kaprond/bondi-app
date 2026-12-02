@@ -15,7 +15,7 @@ import { PaidCreatorsCard } from './PaidCreators';
 const pct = Math.round(COMMISSION_RATE * 100);
 
 /** Upload your own clips and earn coins every time someone calls one. */
-export function CreatorScreen({ renderBar, onBalance }: { renderBar: RenderBar; onBalance: (n: number) => void }) {
+export function CreatorScreen({ renderBar, onBalance, onBack }: { renderBar: RenderBar; onBalance: (n: number) => void; onBack?: () => void }) {
   const clips = useCreatorClips();
   const [uploading, setUploading] = useState(false);
   useEffect(() => { refreshCreator().then(onBalance).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -30,6 +30,7 @@ export function CreatorScreen({ renderBar, onBalance }: { renderBar: RenderBar; 
     <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={{ backgroundColor: colors.hero }}>{renderBar('media')}</View>
       <View style={styles.band}>
+        {onBack && <Pressable onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel="back to clips" hitSlop={10}><Ionicons name="chevron-back" size={20} color={colors.ink} /><T weight="bold" color={colors.ink}>clips</T></Pressable>}
         <H size={34} color={colors.ink}>post a clip, earn on every call</H>
         <T weight="bold" color={colors.ink}>{pct}% of every call, in coins</T>
         <View style={styles.stats}>

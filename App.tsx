@@ -49,7 +49,7 @@ type Tab = 'feed' | 'pools' | 'create' | 'friends' | 'me';
 /** Launch: friend pools first. Flip to true to bring back the clip feed, posting and missions. */
 export const CLIPS_LIVE = true;
 const TABS: readonly (readonly [Tab, string, string])[] = CLIPS_LIVE
-  ? [['pools', 'pools', 'trophy'], ['feed', 'clips', 'play-circle'], ['create', 'post', 'add-circle'], ['friends', 'friends', 'people'], ['me', 'me', 'person-circle']]
+  ? [['pools', 'pools', 'trophy'], ['feed', 'clips', 'play-circle'], ['friends', 'friends', 'people'], ['me', 'me', 'person-circle']]
   : [['pools', 'pools', 'trophy'], ['friends', 'friends', 'people'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']];
 const AGE_KEY = 'bondi.ageConfirmed';
 const INSTALL_KEY = 'bondi.installAsked';
@@ -336,7 +336,7 @@ function Shell() {
     <View style={[{ flex: 1 }, wide && styles.wideCol]}>
       <View style={{ flex: 1 }}>
         {tab === 'pools' && <PoolsScreen renderBar={renderBar} intent={poolIntent} openPool={openPool} openCrew={openCrew} onBalance={async () => setBalance(await api.getBalance())} />}
-        {tab === 'create' && <CreatorScreen renderBar={renderBar} onBalance={setBalance} />}
+        {tab === 'create' && <CreatorScreen renderBar={renderBar} onBalance={setBalance} onBack={() => setTab('feed')} />}
         {tab === 'friends' && <FriendsScreen renderBar={renderBar} onPoolWith={(friendId) => { setPoolIntent({ friendId, n: Date.now() }); setTab('pools'); }} />}
         {tab === 'me' && <ProfileScreen renderBar={renderBar} balance={balance} daily={daily} onClaim={claim} onFriends={() => setTab('friends')} onDeleted={accountDeleted} />}
         {!CLIPS_LIVE && tab === 'feed' && <ClipsSoon topInset={insets.top} onPools={() => setTab('pools')} onInvite={async () => {
@@ -369,6 +369,12 @@ function Shell() {
         </View>
 
         {tab === 'feed' && <View style={styles.header} pointerEvents="box-none">{renderBar('media')}</View>}
+        {tab === 'feed' && CLIPS_LIVE && (
+          <Pressable onPress={() => setTab('create')} style={[styles.postBtn, { top: insets.top + 70 }]} accessibilityRole="button" accessibilityLabel="post a clip" hitSlop={8}>
+            <Ionicons name="add" size={18} color={colors.deepFixed} />
+            <T weight="bold" size={13} color={colors.deepFixed}>post</T>
+          </Pressable>
+        )}
         {showDaily && daily && !daily.claimed && <DailyReward daily={daily} onClaim={claim} onLater={() => setShowDaily(false)} />}
         {missionsOpen && <MissionsSheet claimed={claimed.day === dayKey() ? claimed.ids : []} onClose={() => setMissionsOpen(false)} />}
         {leagueOpen && <LeagueScreen topInset={insets.top} onClose={() => setLeagueOpen(false)} />}
@@ -379,7 +385,7 @@ function Shell() {
 
       <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {TABS.map(([key, label, icon]) => {
-          const on = tab === key;
+          const on = tab === key || (tab === 'create' && key === 'feed');
           const dot = key === 'friends' ? incomingList().length : 0;
           const soon = !CLIPS_LIVE && key === 'feed';
           return (
@@ -440,6 +446,7 @@ const styles = StyleSheet.create({
   wideRoot: { backgroundColor: colors.royal, alignItems: 'center' },
   wideCol: { width: '100%', maxWidth: 680, backgroundColor: colors.cloud },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  postBtn: { position: 'absolute', left: 16, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.yellow, borderRadius: radius.pill, paddingLeft: 8, paddingRight: 12, paddingVertical: 6 },
   tabs: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
   tab: { flex: 1, alignItems: 'center', gap: 2 },
   dot: { position: 'absolute', top: -4, left: '56%', zIndex: 1, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
