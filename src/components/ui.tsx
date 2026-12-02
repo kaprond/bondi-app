@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, StyleProp, StyleSheet, Text, TextProps, View, ViewStyle } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, View, ViewStyle } from 'react-native';
 import { haptic } from '../haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts, radius, shadow } from '../theme';
@@ -7,8 +7,46 @@ import { colors, fonts, radius, shadow } from '../theme';
 /** Highlight word on teal: white with a hard ink shadow so it reads. */
 export const pop = { textShadowColor: colors.ink, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0.01 };
 
+/** The Side-Eye mark: two eyes that glance left now and then (still when reduce-motion is on). */
+export function Eyes({ size = 32, glance = true }: { size?: number; glance?: boolean }) {
+  const look = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!glance) return;
+    let loop: Animated.CompositeAnimation | undefined;
+    let alive = true;
+    const nd = Platform.OS !== 'web';
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (!alive || reduce) return;
+      loop = Animated.loop(Animated.sequence([
+        Animated.delay(2600),
+        Animated.timing(look, { toValue: -1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: nd }),
+        Animated.delay(900),
+        Animated.timing(look, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: nd }),
+      ]));
+      loop.start();
+    }).catch(() => {});
+    return () => { alive = false; loop?.stop(); };
+  }, [glance, look]);
+  const eye = size * 0.5, pupil = size * 0.23, border = Math.max(2, size * 0.075);
+  const shift = look.interpolate({ inputRange: [-1, 1], outputRange: [-(eye / 2 - pupil / 2 - border), eye / 2 - pupil / 2 - border] });
+  return (
+    <View style={{ flexDirection: 'row', gap: size * 0.02 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[0, 1].map((k) => (
+        <View key={k} style={{ width: eye, height: eye, borderRadius: eye / 2, borderWidth: border, borderColor: colors.ink, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={{ width: pupil, height: pupil, borderRadius: pupil / 2, backgroundColor: colors.ink, marginTop: pupil * 0.25, transform: [{ translateX: shift }] }} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Wordmark({ size = 30, color = colors.white }: { size?: number; color?: string }) {
-  return <Text style={{ fontFamily: fonts.displayHeavy, fontSize: size * 0.82, color, letterSpacing: -size * 0.04, lineHeight: size * 1.15 }}>LETSJAM</Text>;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: size * 0.18 }} accessibilityRole="header" accessibilityLabel="letsjam">
+      <Eyes size={size * 1.05} />
+      <Text style={{ fontFamily: fonts.displayHeavy, fontSize: size * 0.9, color, letterSpacing: -size * 0.045, lineHeight: size * 1.1 }}>letsjam</Text>
+    </View>
+  );
 }
 
 export function H({ size = 28, color = colors.deep, style, ...rest }: TextProps & { size?: number; color?: string }) {

@@ -47,7 +47,7 @@ export function card(r) {
   const each = r && names.length ? Math.floor(r.pot / names.length) : 0;
   return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: '#0A0A0A', color: '#fff', fontFamily: 'Inter Tight', fontWeight: 600 },
     h('div', { alignItems: 'center', justifyContent: 'space-between' },
-      h('div', { fontSize: 34, fontWeight: 800, color: '#00B4D8', letterSpacing: 2 }, r ? `${clip(r.crew, 24).toUpperCase()}${r.round > 1 ? ` · ROUND ${r.round}` : ''}` : 'LETSJAM'),
+      h('div', { fontSize: 34, fontWeight: 800, color: '#00B4D8', letterSpacing: 2 }, r ? `${clip(r.crew, 24).toUpperCase()}${r.round > 1 ? ` · ROUND ${r.round}` : ''}` : 'letsjam'),
       r ? h('div', { fontSize: 30, fontWeight: 800, background: '#fff', color: '#0A0A0A', padding: '6px 26px', borderRadius: 999 }, 'settled') : h('div', {}, '')),
     h('div', { flexDirection: 'column' },
       h('div', { fontSize: 40, color: 'rgba(255,255,255,0.8)', marginBottom: 18 }, r ? clip(r.question, 70) : 'friend pools with free coins'),
@@ -57,7 +57,7 @@ export function card(r) {
       r?.proof ? h('div', { fontSize: 26, color: '#00B4D8', marginTop: 8 }, 'photo proof attached') : h('div', {}, '')),
     h('div', { alignItems: 'flex-end', justifyContent: 'space-between' },
       h('div', { fontSize: 32, color: 'rgba(255,255,255,0.85)' }, r ? `${r.players} played · ${r.pot} coins in the pot${each ? ` · ${each} each` : ''}` : ''),
-      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'LETSJAM')));
+      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'letsjam')));
 }
 
 function left(iso) {
@@ -73,7 +73,7 @@ export function poolCard(p) {
   const who = p ? (p.crew_size > players ? `${players} of ${p.crew_size} called it` : `${players} in`) : '';
   return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '52px 64px', background: '#0A0A0A', color: '#fff', fontFamily: 'Inter Tight', fontWeight: 600 },
     h('div', { alignItems: 'center', justifyContent: 'space-between' },
-      h('div', { fontSize: 32, fontWeight: 800, color: '#00B4D8', letterSpacing: 2 }, p ? clip(noEmoji(p.crew), 26).toUpperCase() : 'LETSJAM'),
+      h('div', { fontSize: 32, fontWeight: 800, color: '#00B4D8', letterSpacing: 2 }, p ? clip(noEmoji(p.crew), 26).toUpperCase() : 'letsjam'),
       p ? h('div', { fontSize: 28, fontWeight: 800, background: '#00B4D8', color: '#0A0A0A', padding: '6px 24px', borderRadius: 999 }, p.closes_at ? left(p.closes_at) : 'make your call') : h('div', {}, '')),
     h('div', { flexDirection: 'column' },
       h('div', { fontSize: 64, fontWeight: 800, lineHeight: 1.05, marginBottom: 22 }, p ? clip(noEmoji(p.question), 80) : 'call it with your crew'),
@@ -85,7 +85,7 @@ export function poolCard(p) {
       h('div', { flexDirection: 'column', fontSize: 32, color: 'rgba(255,255,255,0.9)' },
         h('div', {}, p ? `${who} · ${p.pot} coins in the pot` : 'free coins, no cash'),
         p?.forfeit ? h('div', { fontSize: 28, color: '#fff' }, `wrong side ${clip(noEmoji(p.forfeit), 48)}`) : h('div', {}, '')),
-      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'LETSJAM')));
+      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'letsjam')));
 }
 
 async function rpcCrew(id) {
@@ -116,7 +116,7 @@ export function crewCard(c, from) {
         extra ? h('div', { marginLeft: 18, fontSize: 36, fontWeight: 800 }, `+${extra}`) : h('div', {}, ''))),
     h('div', { alignItems: 'flex-end', justifyContent: 'space-between' },
       h('div', { fontSize: 34, color: 'rgba(255,255,255,0.9)' }, stats),
-      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'LETSJAM')));
+      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'letsjam')));
 }
 
 export async function GET(req) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, ScrollViewInstance, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colors, fonts, radius } from '../theme';
-import { H, PillButton, T } from './ui';
+import { colors, radius } from '../theme';
+import { H, PillButton, T, Wordmark } from './ui';
 import { track } from '../track';
 import { haptic } from '../haptics';
 
@@ -25,7 +25,7 @@ export function Welcome({ onAccept, topInset, bottomInset, invitedBy }: { onAcce
   return (
     <View style={[styles.page, { paddingTop: topInset + 12, paddingBottom: bottomInset + 20 }]}>
       <View style={styles.top}>
-        <T weight="bold" size={22} color={colors.ink} style={{ fontFamily: fonts.displayHeavy, letterSpacing: -1 }}>LETSJAM</T>
+        <Wordmark size={26} color={colors.ink} />
         {!last && <Pressable onPress={() => go(CARDS.length - 1)} hitSlop={12} accessibilityRole="button"><T weight="bold" color={colors.ink}>skip</T></Pressable>}
       </View>
 

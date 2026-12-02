@@ -14,7 +14,7 @@ function draw(b: BragInput): HTMLCanvasElement {
   g.fillStyle = '#00B4D8'; g.fillRect(0, 0, 1080, 1350);
   const D = 'InterTight_900Black, sans-serif', Q = 'InterTight_700Bold, sans-serif';
   g.textBaseline = 'alphabetic';
-  g.fillStyle = '#0A0A0A'; g.font = `80px ${D}`; g.fillText('LETSJAM', 80, 170);
+  g.fillStyle = '#0A0A0A'; g.font = `80px ${D}`; g.fillText('letsjam', 80, 170);
 
   g.fillStyle = '#0A0A0A'; g.font = `180px ${D}`; g.fillText('CALLED IT.', 66, 450);
   g.fillStyle = '#0A0A0A'; g.font = `52px ${Q}`;
