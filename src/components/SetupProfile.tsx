@@ -14,7 +14,6 @@ export function SetupProfile({ topInset, onDone }: { topInset: number; onDone: (
           <Pressable onPress={onDone} accessibilityRole="button" hitSlop={10}><T weight="bold" color={colors.white}>skip</T></Pressable>
         </View>
         <H size={44} color={colors.white}>make it <H size={44} color={colors.yellow}>yours</H></H>
-        <T weight="semi" size={16} color={colors.white}>pick a look and a handle so your friends can find you.</T>
         <View style={styles.card}><ProfileEditor onSave={onDone} saveLabel="let’s goooo" /></View>
       </ScrollView>
     </LinearGradient>

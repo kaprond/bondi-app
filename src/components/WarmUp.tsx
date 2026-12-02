@@ -64,7 +64,7 @@ export function WarmUp({ topInset, bottomInset, onDone }: { topInset: number; bo
           )}
         </View>
         <H size={38} color={colors.white}>heads or <H size={38} color={colors.yellow}>tails?</H></H>
-        <T weight="semi" size={16} color={colors.white}>this is how a pool works. 3 friends already called it, now you. practice coins, nothing real.</T>
+        <T weight="semi" size={16} color={colors.white}>3 friends called it. your turn. (practice coins)</T>
 
         <View style={styles.card}>
           <View style={styles.potRow}>

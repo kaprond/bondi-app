@@ -30,9 +30,8 @@ export function CreatorScreen({ renderBar, onBalance }: { renderBar: RenderBar; 
     <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={{ backgroundColor: colors.royal }}>{renderBar('media')}</View>
       <View style={styles.band}>
-        <Eyebrow label="creator studio" tone="white" />
         <H size={34} color={colors.white}>post a clip, earn on every call</H>
-        <T weight="semi" color={colors.white}>you get {pct}% of every stake people put on your clip, win or lose. paid in coins.</T>
+        <T weight="bold" color={colors.yellow}>{pct}% of every call, in coins</T>
         <View style={styles.stats}>
           <Stat label="earned" value={earned.toLocaleString('en')} coin />
           <Stat label="calls on your clips" value={plays.toLocaleString('en')} />
@@ -45,7 +44,7 @@ export function CreatorScreen({ renderBar, onBalance }: { renderBar: RenderBar; 
         <PaidCreatorsCard />
         <View style={styles.card}>
           <Eyebrow label="your clips" />
-          {clips.length === 0 && <T color={colors.muted}>nothing yet. film something with a moment people can call, like a trick shot, a race, or a “will it hold”.</T>}
+          {clips.length === 0 && <T color={colors.muted}>nothing yet. film a moment people can call 🎯</T>}
           {clips.map((c) => <ClipRow key={c.id} clip={c} />)}
         </View>
 
