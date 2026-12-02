@@ -372,8 +372,8 @@ function Shell() {
         {tab === 'feed' && <View style={styles.header} pointerEvents="box-none">{renderBar('media')}</View>}
         {tab === 'feed' && CLIPS_LIVE && (
           <Pressable onPress={() => setTab('create')} style={[styles.postBtn, { top: insets.top + 70 }]} accessibilityRole="button" accessibilityLabel="post a clip" hitSlop={8}>
-            <Ionicons name="add" size={18} color={colors.deepFixed} />
-            <T weight="bold" size={13} color={colors.deepFixed}>post</T>
+            <Ionicons name="add" size={18} color={colors.white} />
+            <T weight="bold" size={13} color={colors.white}>post</T>
           </Pressable>
         )}
         {showDaily && daily && !daily.claimed && <DailyReward daily={daily} onClaim={claim} onLater={() => setShowDaily(false)} />}
@@ -394,8 +394,8 @@ function Shell() {
               {dot > 0 && <View style={styles.dot}><T size={10} weight="bold" color={colors.white}>{dot}</T></View>}
               {soon && <View style={styles.soon}><T size={9} weight="bold" color={colors.deepFixed}>soon</T></View>}
               <View style={[styles.tabPill, on && styles.tabPillOn]}>
-                <TabIcon name={key} color={on ? colors.ink : colors.white} on={on} />
-                <T weight="bold" size={11} color={on ? colors.ink : 'rgba(255,255,255,0.6)'} style={styles.tabLabel}>{label}</T>
+                <TabIcon name={key} color={on ? colors.white : colors.muted} on={on} />
+                <T weight="bold" size={11} color={on ? colors.white : colors.muted} style={styles.tabLabel}>{label}</T>
               </View>
             </Pressable>
           );
@@ -449,13 +449,13 @@ const styles = StyleSheet.create({
   wideRoot: { backgroundColor: colors.royal, alignItems: 'center' },
   wideCol: { width: '100%', maxWidth: 680, backgroundColor: colors.cloud },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
-  postBtn: { position: 'absolute', left: 16, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.hero, borderWidth: 2, borderColor: colors.ink, borderRadius: radius.pill, paddingLeft: 8, paddingRight: 12, paddingVertical: 5, ...shadow.button },
-  tabs: { flexDirection: 'row', backgroundColor: colors.ink, paddingTop: 8, paddingHorizontal: 10 },
+  postBtn: { position: 'absolute', left: 16, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.brand, borderWidth: 2, borderColor: colors.white, borderRadius: radius.pill, paddingLeft: 8, paddingRight: 12, paddingVertical: 5, ...shadow.button },
+  tabs: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, paddingHorizontal: 10 },
   tab: { flex: 1, alignItems: 'center' },
   tabPill: { alignItems: 'center', gap: 3, paddingHorizontal: 18, paddingTop: 6, paddingBottom: 5, borderRadius: 18 },
-  tabPillOn: { backgroundColor: colors.hero },
+  tabPillOn: { backgroundColor: colors.brand },
   tabLabel: { textTransform: 'uppercase', letterSpacing: 0.8 },
-  dot: { position: 'absolute', top: -2, left: '58%', borderWidth: 2, borderColor: colors.ink, zIndex: 1, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
+  dot: { position: 'absolute', top: -2, left: '58%', borderWidth: 2, borderColor: colors.white, zIndex: 1, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
   soon: { position: 'absolute', top: -6, left: '54%', zIndex: 1, backgroundColor: colors.yellow, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 },
   soonPill: { backgroundColor: colors.yellow, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   end: { backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },

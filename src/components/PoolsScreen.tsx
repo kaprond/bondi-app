@@ -1184,7 +1184,7 @@ const styles = StyleSheet.create({
   statusPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   callIt: { backgroundColor: colors.ink, borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
   myPick: { alignSelf: 'flex-start', backgroundColor: colors.yellow, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
-  poolCard: { borderWidth: 2, borderColor: colors.ink },
+  poolCard: { borderWidth: 2, borderColor: colors.line },
   nightStart: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.card, padding: 14, borderWidth: 1.5, borderColor: colors.line, borderStyle: 'dashed' },
   nightCard: { backgroundColor: colors.royal, borderRadius: radius.card, padding: 16, gap: 10, ...shadow.soft },
   nightInput: { backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: colors.white },

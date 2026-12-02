@@ -19,7 +19,7 @@ export function TabIcon({ name, color, on }: { name: string; color: string; on: 
     return (
       <View style={{ width: 26, height: 24, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 18, height: 24, borderRadius: 5, borderWidth: 2.5, borderColor: color, backgroundColor: on ? color : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ width: 0, height: 0, marginLeft: 2, borderTopWidth: 5, borderBottomWidth: 5, borderLeftWidth: 8, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: on ? '#00B4D8' : color }} />
+          <View style={{ width: 0, height: 0, marginLeft: 2, borderTopWidth: 5, borderBottomWidth: 5, borderLeftWidth: 8, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: on ? '#0095B6' : color }} />
         </View>
       </View>
     );

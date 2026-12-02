@@ -249,7 +249,7 @@ function PausePicker({ uri, pauseAt, duration, onLoad, onPause }: { uri: string;
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.cloud },
-  band: { backgroundColor: colors.hero, borderBottomWidth: 3, borderColor: colors.ink, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 22, gap: 12, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  band: { backgroundColor: colors.hero, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 22, gap: 12, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
   body: { padding: 18, gap: 16 },
   stats: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 12, gap: 2 },
