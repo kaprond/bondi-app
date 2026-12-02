@@ -6,8 +6,8 @@ import { ImageResponse } from '@vercel/og';
 import { readFileSync } from 'node:fs';
 
 export const FONTS = [
-  { name: 'Baloo', data: readFileSync(new URL('./_fonts/Baloo2_600SemiBold.ttf', import.meta.url)), weight: 600, style: 'normal' },
-  { name: 'Baloo', data: readFileSync(new URL('./_fonts/Baloo2_800ExtraBold.ttf', import.meta.url)), weight: 800, style: 'normal' },
+  { name: 'Inter Tight', data: readFileSync(new URL('./_fonts/InterTight_700Bold.ttf', import.meta.url)), weight: 600, style: 'normal' },
+  { name: 'Inter Tight', data: readFileSync(new URL('./_fonts/InterTight_900Black.ttf', import.meta.url)), weight: 800, style: 'normal' },
 ];
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -45,19 +45,19 @@ export function card(r) {
   const names = (r?.called_it ?? []).filter(Boolean).map((n) => '@' + n);
   const who = names.length === 0 ? 'nobody' : names.length <= 2 ? names.join(' & ') : `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
   const each = r && names.length ? Math.floor(r.pot / names.length) : 0;
-  return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: 'linear-gradient(135deg, #28275F 0%, #1765A9 60%, #0095B6 100%)', color: '#fff', fontFamily: 'Baloo', fontWeight: 600 },
+  return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: '#0A0A0A', color: '#fff', fontFamily: 'Inter Tight', fontWeight: 600 },
     h('div', { alignItems: 'center', justifyContent: 'space-between' },
-      h('div', { fontSize: 34, fontWeight: 800, color: '#FFF000', letterSpacing: 2 }, r ? `${clip(r.crew, 24).toUpperCase()}${r.round > 1 ? ` · ROUND ${r.round}` : ''}` : 'LETSJAM'),
-      r ? h('div', { fontSize: 30, fontWeight: 800, background: '#fff', color: '#28275F', padding: '6px 26px', borderRadius: 999 }, 'settled') : h('div', {}, '')),
+      h('div', { fontSize: 34, fontWeight: 800, color: '#00B4D8', letterSpacing: 2 }, r ? `${clip(r.crew, 24).toUpperCase()}${r.round > 1 ? ` · ROUND ${r.round}` : ''}` : 'letsjam'),
+      r ? h('div', { fontSize: 30, fontWeight: 800, background: '#fff', color: '#0A0A0A', padding: '6px 26px', borderRadius: 999 }, 'settled') : h('div', {}, '')),
     h('div', { flexDirection: 'column' },
       h('div', { fontSize: 40, color: 'rgba(255,255,255,0.8)', marginBottom: 18 }, r ? clip(r.question, 70) : 'friend pools with free coins'),
       h('div', { fontSize: 92, fontWeight: 800, lineHeight: 1 }, r ? clip(r.winner ?? '', 28) : 'call it with your crew'),
-      h('div', { fontSize: 44, fontWeight: 800, color: '#F9C500', marginTop: 20 }, r ? `${clip(who, 40)} called it` : ''),
+      h('div', { fontSize: 44, fontWeight: 800, color: '#00B4D8', marginTop: 20 }, r ? `${clip(who, 40)} called it` : ''),
       r?.forfeit ? h('div', { fontSize: 32, color: '#fff', marginTop: 10 }, `wrong side ${clip(noEmoji(r.forfeit), 50)}`) : h('div', {}, ''),
-      r?.proof ? h('div', { fontSize: 26, color: '#F9C500', marginTop: 8 }, 'photo proof attached') : h('div', {}, '')),
+      r?.proof ? h('div', { fontSize: 26, color: '#00B4D8', marginTop: 8 }, 'photo proof attached') : h('div', {}, '')),
     h('div', { alignItems: 'flex-end', justifyContent: 'space-between' },
       h('div', { fontSize: 32, color: 'rgba(255,255,255,0.85)' }, r ? `${r.players} played · ${r.pot} coins in the pot${each ? ` · ${each} each` : ''}` : ''),
-      h('div', { fontSize: 56, fontWeight: 800, color: '#fff' }, 'letsjam')));
+      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'letsjam')));
 }
 
 function left(iso) {
@@ -71,21 +71,21 @@ export function poolCard(p) {
   const opts = (p?.options ?? []).slice(0, 4);
   const players = p?.players ?? 0;
   const who = p ? (p.crew_size > players ? `${players} of ${p.crew_size} called it` : `${players} in`) : '';
-  return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '52px 64px', background: 'linear-gradient(135deg, #28275F 0%, #1765A9 60%, #0095B6 100%)', color: '#fff', fontFamily: 'Baloo', fontWeight: 600 },
+  return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '52px 64px', background: '#0A0A0A', color: '#fff', fontFamily: 'Inter Tight', fontWeight: 600 },
     h('div', { alignItems: 'center', justifyContent: 'space-between' },
-      h('div', { fontSize: 32, fontWeight: 800, color: '#FFF000', letterSpacing: 2 }, p ? clip(noEmoji(p.crew), 26).toUpperCase() : 'LETSJAM'),
-      p ? h('div', { fontSize: 28, fontWeight: 800, background: '#FFF000', color: '#28275F', padding: '6px 24px', borderRadius: 999 }, p.closes_at ? left(p.closes_at) : 'make your call') : h('div', {}, '')),
+      h('div', { fontSize: 32, fontWeight: 800, color: '#00B4D8', letterSpacing: 2 }, p ? clip(noEmoji(p.crew), 26).toUpperCase() : 'letsjam'),
+      p ? h('div', { fontSize: 28, fontWeight: 800, background: '#00B4D8', color: '#0A0A0A', padding: '6px 24px', borderRadius: 999 }, p.closes_at ? left(p.closes_at) : 'make your call') : h('div', {}, '')),
     h('div', { flexDirection: 'column' },
       h('div', { fontSize: 64, fontWeight: 800, lineHeight: 1.05, marginBottom: 22 }, p ? clip(noEmoji(p.question), 80) : 'call it with your crew'),
       h('div', { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
         ...(opts.length ? opts : [{ label: 'yes', n: 0 }, { label: 'no', n: 0 }]).map((o) =>
           h('div', { alignItems: 'center', gap: 12, background: 'rgba(255,255,255,0.14)', border: '2px solid rgba(255,255,255,0.35)', borderRadius: 999, padding: '8px 26px', fontSize: 34, fontWeight: 800 },
-            clip(noEmoji(o.label), 22), h('div', { fontSize: 28, color: '#F9C500' }, o.n ? `${o.n}` : ''))))),
+            clip(noEmoji(o.label), 22), h('div', { fontSize: 28, color: '#00B4D8' }, o.n ? `${o.n}` : ''))))),
     h('div', { alignItems: 'flex-end', justifyContent: 'space-between' },
       h('div', { flexDirection: 'column', fontSize: 32, color: 'rgba(255,255,255,0.9)' },
         h('div', {}, p ? `${who} · ${p.pot} coins in the pot` : 'free coins, no cash'),
         p?.forfeit ? h('div', { fontSize: 28, color: '#fff' }, `wrong side ${clip(noEmoji(p.forfeit), 48)}`) : h('div', {}, '')),
-      h('div', { fontSize: 56, fontWeight: 800, color: '#fff' }, 'letsjam')));
+      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'letsjam')));
 }
 
 async function rpcCrew(id) {
@@ -105,18 +105,18 @@ export function crewCard(c, from) {
   const extra = Math.max(0, (c?.members ?? 0) - faces.length);
   const initial = (f, i) => (f.handle ? f.handle[0] : String.fromCharCode(65 + i)).toUpperCase();
   const stats = c ? [`${c.members} in the crew`, c.open_pools ? `${c.open_pools} open ${c.open_pools === 1 ? 'pool' : 'pools'}` : null, c.top ? `@${c.top.handle} leads` : null].filter(Boolean).join(' · ') : 'friend pools, free coins, no cash';
-  return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: 'linear-gradient(135deg, #28275F 0%, #1765A9 60%, #0095B6 100%)', color: '#fff', fontFamily: 'Baloo', fontWeight: 600 },
+  return h('div', { width: 1200, height: 630, flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: '#0A0A0A', color: '#fff', fontFamily: 'Inter Tight', fontWeight: 600 },
     h('div', { alignItems: 'center', justifyContent: 'space-between' },
-      h('div', { fontSize: 32, fontWeight: 800, color: '#FFF000', letterSpacing: 2 }, from ? `@${clip(from, 20).toUpperCase()} INVITED YOU` : 'YOU’RE INVITED'),
-      h('div', { fontSize: 28, fontWeight: 800, background: '#FFF000', color: '#28275F', padding: '6px 24px', borderRadius: 999 }, 'join the crew')),
+      h('div', { fontSize: 32, fontWeight: 800, color: '#00B4D8', letterSpacing: 2 }, from ? `@${clip(from, 20).toUpperCase()} INVITED YOU` : 'YOU’RE INVITED'),
+      h('div', { fontSize: 28, fontWeight: 800, background: '#00B4D8', color: '#0A0A0A', padding: '6px 24px', borderRadius: 999 }, 'join the crew')),
     h('div', { flexDirection: 'column' },
       h('div', { fontSize: 104, fontWeight: 800, lineHeight: 1 }, c ? clip(noEmoji(c.name) || 'the crew', 20) : 'join my crew'),
       h('div', { flexDirection: 'row', marginTop: 28, alignItems: 'center' },
-        ...faces.map((f, i) => h('div', { width: 84, height: 84, borderRadius: 42, background: f.color || '#0095B6', border: '5px solid #fff', marginLeft: i ? -18 : 0, alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 800, color: '#fff' }, initial(f, i))),
+        ...faces.map((f, i) => h('div', { width: 84, height: 84, borderRadius: 42, background: f.color || '#00B4D8', border: '5px solid #fff', marginLeft: i ? -18 : 0, alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 800, color: '#fff' }, initial(f, i))),
         extra ? h('div', { marginLeft: 18, fontSize: 36, fontWeight: 800 }, `+${extra}`) : h('div', {}, ''))),
     h('div', { alignItems: 'flex-end', justifyContent: 'space-between' },
       h('div', { fontSize: 34, color: 'rgba(255,255,255,0.9)' }, stats),
-      h('div', { fontSize: 56, fontWeight: 800, color: '#fff' }, 'letsjam')));
+      h('div', { fontSize: 56, fontWeight: 800, color: '#fff', letterSpacing: -2 }, 'letsjam')));
 }
 
 export async function GET(req) {

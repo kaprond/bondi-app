@@ -43,7 +43,7 @@ export function PaidCreatorsCard() {
         <View style={styles.soon}><T size={11} weight="bold" color={colors.deepFixed}>coming soon</T></View>
       </View>
       <H size={22} color={colors.deep}>get paid to make clips 💸</H>
-      <T color={colors.muted}>we’re lining up creators to film “will it happen?” clips for the feed. you get a flat fee per clip from us, plus your name on every call. real money for the work, not coins.</T>
+      <T color={colors.muted}>film “will it happen?” clips, get a flat fee per clip.</T>
       {joined ? (
         <T weight="bold" color={colors.brand}>✓ you’re on the waitlist. we’ll message you when it opens.</T>
       ) : open ? (

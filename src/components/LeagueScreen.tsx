@@ -23,14 +23,14 @@ export function LeagueScreen({ topInset, onClose }: { topInset: number; onClose:
 
   return (
     <View style={styles.page}>
-      <LinearGradient colors={[colors.sky, colors.brand]} style={[styles.head, { paddingTop: topInset + 12 }]}>
+      <LinearGradient colors={[colors.hero, colors.hero]} style={[styles.head, { paddingTop: topInset + 12 }]}>
         <View style={styles.top}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="back" style={styles.back}><Ionicons name="chevron-down" size={22} color={colors.deep} /></Pressable>
           <View style={styles.ends}><Ionicons name="time-outline" size={14} color={colors.deep} /><T size={13} weight="bold" color={colors.deep}>ends in {endsIn()}</T></View>
         </View>
         <T size={56}>{tier.emoji}</T>
-        <H size={38} color={colors.white}>{tier.name} league</H>
-        <T weight="semi" color={colors.white} style={{ textAlign: 'center' }}>coins won this week. top {UP} move up{lg.tier < TIERS.length - 1 ? ` to ${next.name}` : ''}, bottom {DOWN} move down.</T>
+        <H size={38} color={colors.ink}>{tier.name} league</H>
+        <T weight="semi" color={colors.ink} style={{ textAlign: 'center' }}>coins won this week. top {UP} move up{lg.tier < TIERS.length - 1 ? ` to ${next.name}` : ''}, bottom {DOWN} move down.</T>
         <View style={styles.status}><T size={13} weight="bold" color={colors.deepFixed}>#{me.rank} · {status}</T></View>
       </LinearGradient>
       <ScrollView ref={list} contentContainerStyle={{ padding: 14, gap: 6 }}>

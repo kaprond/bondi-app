@@ -6,8 +6,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFonts, Baloo2_600SemiBold, Baloo2_700Bold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
-import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useFonts, InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold, InterTight_800ExtraBold, InterTight_900Black } from '@expo-google-fonts/inter-tight';
 import { api, Daily, dailyAmount } from './src/api';
 import { loadSave } from './src/persist';
 import { DailyReward } from './src/components/DailyReward';
@@ -60,7 +59,7 @@ export default function App() {
 }
 
 function AppInner() {
-  const [loaded] = useFonts({ Baloo2_600SemiBold, Baloo2_700Bold, Baloo2_800ExtraBold, Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold });
+  const [loaded] = useFonts({ InterTight_500Medium, InterTight_600SemiBold, InterTight_700Bold, InterTight_800ExtraBold, InterTight_900Black });
   const [saveLoaded, setSaveLoaded] = useState(false);
   useEffect(() => { loadSave().finally(() => setSaveLoaded(true)); }, []);
   return (
@@ -283,8 +282,8 @@ function Shell() {
 
   const welcomeDone = async () => {
     setSound(true); setAgeOk(true); setSetup(true); AsyncStorage.setItem(AGE_KEY, '1').catch(() => {});
-    // first minute: play a practice pool before anything else (invited people go straight to their real pool/crew)
-    if (!invite?.pool && !invite?.crew) setWarmup(true);
+    // the swipe cards already showed how it works: no practice round, and no daily-coins pop-up on the very first open
+    setShowDaily(false);
     track('welcome_done', { invited: !!invite, via: invite?.crew ? 'crew' : invite?.pool ? 'pool' : invite ? 'friend' : 'none' });
     if (!invite) return;
     clearInviteFromUrl();
@@ -315,7 +314,7 @@ function Shell() {
       <T weight="semi" color={colors.white} style={{ textAlign: 'center' }}>everything’s deleted. close LetsJam and open it again if you ever want to start fresh.</T>
     </View>
   );
-  if (ageOk === null) return <View style={{ flex: 1, backgroundColor: colors.brand }} />;
+  if (ageOk === null) return <View style={{ flex: 1, backgroundColor: colors.hero }} />;
   if (!ageOk) return <Welcome topInset={insets.top} bottomInset={insets.bottom} invitedBy={invite?.from} onAccept={welcomeDone} />;
 
   if (setup && warmup) return <WarmUp topInset={insets.top} bottomInset={insets.bottom} onDone={() => setWarmup(false)} />;

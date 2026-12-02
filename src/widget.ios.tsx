@@ -17,25 +17,25 @@ const OpenPools = (props: Props, env: WidgetEnvironment) => {
   'widget';
   const big = env.widgetFamily === 'systemMedium' || env.widgetFamily === 'systemLarge';
   const rows = props.rows.slice(0, big ? 3 : 1);
-  const bg = containerBackground('#0095B6', 'widget');
+  const bg = containerBackground('#0A0A0A', 'widget');
   if (rows.length === 0) {
     return (
       <VStack alignment="leading" spacing={4} modifiers={[bg, widgetURL('letsjam://pools')]}>
-        <Text modifiers={[font({ size: 13, weight: 'heavy', design: 'rounded' }), foregroundStyle('#FFE14D')]}>LetsJam</Text>
+        <Text modifiers={[font({ size: 13, weight: 'heavy' }), foregroundStyle('#00B4D8')]}>LetsJam</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 16, weight: 'bold', design: 'rounded' }), foregroundStyle('#FFFFFF'), lineLimit(3)]}>no open pools. start one with the crew 🔥</Text>
+        <Text modifiers={[font({ size: 16, weight: 'bold' }), foregroundStyle('#FFFFFF'), lineLimit(3)]}>no open pools. start one with the crew 🔥</Text>
       </VStack>
     );
   }
   return (
     <VStack alignment="leading" spacing={big ? 8 : 4} modifiers={[bg, widgetURL(rows.length === 1 ? 'letsjam://pool/' + rows[0].id : 'letsjam://pools')]}>
-      <Text modifiers={[font({ size: 12, weight: 'heavy', design: 'rounded' }), foregroundStyle('#FFE14D')]}>{props.open + ' open ' + (props.open === 1 ? 'pool' : 'pools')}</Text>
+      <Text modifiers={[font({ size: 12, weight: 'heavy' }), foregroundStyle('#00B4D8')]}>{props.open + ' open ' + (props.open === 1 ? 'pool' : 'pools')}</Text>
       {rows.map((r) => (
         <VStack key={r.id} alignment="leading" spacing={1}>
-          <Text modifiers={[font({ size: big ? 14 : 15, weight: 'bold', design: 'rounded' }), foregroundStyle('#FFFFFF'), lineLimit(big ? 1 : 3)]}>{r.q}</Text>
+          <Text modifiers={[font({ size: big ? 14 : 15, weight: 'bold' }), foregroundStyle('#FFFFFF'), lineLimit(big ? 1 : 3)]}>{r.q}</Text>
           {r.closes
-            ? <Text date={new Date(r.closes)} dateStyle="relative" modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle('#DFF6FB')]} />
-            : <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle('#DFF6FB')]}>{r.crew + ' · pot ' + r.pot}</Text>}
+            ? <Text date={new Date(r.closes)} dateStyle="relative" modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle('#C9C9C4')]} />
+            : <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle('#C9C9C4')]}>{r.crew + ' · pot ' + r.pot}</Text>}
         </VStack>
       ))}
       {big ? null : <Spacer />}
@@ -53,25 +53,25 @@ const PoolCountdown = (props: Live) => {
   const timer = { lower: new Date(props.start), upper: new Date(props.closes) };
   return {
     banner: (
-      <VStack alignment="leading" spacing={6} modifiers={[activityBackgroundTint('#0095B6')]}>
+      <VStack alignment="leading" spacing={6} modifiers={[activityBackgroundTint('#0A0A0A')]}>
         <HStack spacing={6}>
-          <Text modifiers={[font({ size: 12, weight: 'heavy', design: 'rounded' }), foregroundStyle('#FFE14D')]}>LetsJam · closing soon</Text>
+          <Text modifiers={[font({ size: 12, weight: 'heavy' }), foregroundStyle('#00B4D8')]}>LetsJam · closing soon</Text>
           <Spacer />
-          <Text timerInterval={timer} countsDown modifiers={[font({ size: 15, weight: 'heavy', design: 'rounded' }), monospacedDigit(), foregroundStyle('#FFFFFF')]} />
+          <Text timerInterval={timer} countsDown modifiers={[font({ size: 15, weight: 'heavy' }), monospacedDigit(), foregroundStyle('#FFFFFF')]} />
         </HStack>
-        <Text modifiers={[font({ size: 17, weight: 'bold', design: 'rounded' }), foregroundStyle('#FFFFFF'), lineLimit(2)]}>{props.q}</Text>
-        <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle('#DFF6FB'), lineLimit(1)]}>{props.mine + ' · ' + props.line}</Text>
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle('#FFFFFF'), lineLimit(2)]}>{props.q}</Text>
+        <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle('#C9C9C4'), lineLimit(1)]}>{props.mine + ' · ' + props.line}</Text>
       </VStack>
     ),
     compactLeading: <Text modifiers={[font({ size: 14 })]}>🎲</Text>,
-    compactTrailing: <Text timerInterval={timer} countsDown modifiers={[font({ size: 13, weight: 'bold' }), monospacedDigit(), foregroundStyle('#FFE14D')]} />,
+    compactTrailing: <Text timerInterval={timer} countsDown modifiers={[font({ size: 13, weight: 'bold' }), monospacedDigit(), foregroundStyle('#00B4D8')]} />,
     minimal: <Text modifiers={[font({ size: 13 })]}>⏰</Text>,
-    expandedLeading: <Text modifiers={[font({ size: 13, weight: 'heavy', design: 'rounded' }), foregroundStyle('#FFE14D')]}>closing</Text>,
+    expandedLeading: <Text modifiers={[font({ size: 13, weight: 'heavy' }), foregroundStyle('#00B4D8')]}>closing</Text>,
     expandedTrailing: <Text timerInterval={timer} countsDown modifiers={[font({ size: 15, weight: 'heavy' }), monospacedDigit(), foregroundStyle('#FFFFFF')]} />,
     expandedBottom: (
       <VStack alignment="leading" spacing={4}>
-        <Text modifiers={[font({ size: 16, weight: 'bold', design: 'rounded' }), foregroundStyle('#FFFFFF'), lineLimit(2)]}>{props.q}</Text>
-        <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle('#DFF6FB'), lineLimit(1)]}>{props.mine + ' · ' + props.line}</Text>
+        <Text modifiers={[font({ size: 16, weight: 'bold' }), foregroundStyle('#FFFFFF'), lineLimit(2)]}>{props.q}</Text>
+        <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle('#C9C9C4'), lineLimit(1)]}>{props.mine + ' · ' + props.line}</Text>
       </VStack>
     ),
   };

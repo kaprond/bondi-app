@@ -20,7 +20,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#28275F",
+        "backgroundColor": "#00B4D8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -41,8 +41,8 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "name": "LetsJam",
-      "themeColor": "#0095B6",
-      "backgroundColor": "#0095B6"
+      "themeColor": "#00B4D8",
+      "backgroundColor": "#00B4D8"
     },
     "scheme": "letsjam",
     "plugins": [
@@ -59,7 +59,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 240,
-          "backgroundColor": "#28275F",
+          "backgroundColor": "#00B4D8",
           "resizeMode": "contain"
         }
       ],

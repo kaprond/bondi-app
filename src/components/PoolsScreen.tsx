@@ -20,6 +20,7 @@ import { toast } from '../bus';
 import { shareText } from '../share';
 import { colors, fonts, isDark, radius, shadow } from '../theme';
 import { Chip, Coin, Eyebrow, FadeIn, H, PillButton, SkeletonRows, T } from './ui';
+import { pop } from './ui';
 import { haptic } from '../haptics';
 import { CREW_EMOJI, InviteSheet, NewCrewSheet, shareCrew } from './CrewSheets';
 import { CreatePoll, PollCard } from './Polls';
@@ -116,9 +117,7 @@ export function PoolsScreen({ renderBar, onBalance, intent, openPool, openCrew }
       refreshControl={<RefreshControl refreshing={pulling} onRefresh={pullRefresh} tintColor={colors.white} colors={[colors.brand]} />}>
       <BlobHeader>{renderBar('media')}
 <View style={styles.band}>
-        <Eyebrow label="season 2: friends" tone="white" />
-        <H size={40} color={colors.white}>friend <H size={40} color={colors.yellow}>pools</H></H>
-        <T weight="semi" color={colors.white} size={16}>bring in the besties. put coins on what happens next, together.</T>
+        <H size={48} color={colors.ink}>call <H size={48} color={colors.white} style={pop}>it.</H></H>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.groups}>
           <Pressable style={styles.newGroup} onPress={() => setView({ kind: 'create' })} accessibilityRole="button" accessibilityLabel="new pool">
             <Ionicons name="add" size={26} color={colors.brand} />
@@ -126,13 +125,13 @@ export function PoolsScreen({ renderBar, onBalance, intent, openPool, openCrew }
           {crews.map((g) => (
             <Pressable key={g.id} style={styles.groupItem} onPress={() => setView({ kind: 'crew', id: g.id })} accessibilityRole="button" accessibilityLabel={`${g.name} feed and standings`}>
               <View style={styles.groupAvatar}><T size={22}>{g.emoji}</T></View>
-              <T weight="bold" size={13} color={colors.white}>{g.name} · {g.memberIds.length}</T>
+              <T weight="bold" size={13} color={colors.ink}>{g.name} · {g.memberIds.length}</T>
             </Pressable>
           ))}
           {crews.length > 0 && (
             <Pressable style={styles.groupItem} onPress={() => setNewCrew(true)} accessibilityRole="button" accessibilityLabel="new crew">
-              <View style={[styles.groupAvatar, { borderStyle: 'dashed' }]}><Ionicons name="people" size={22} color={colors.white} /></View>
-              <T weight="bold" size={13} color={colors.white}>+ crew</T>
+              <View style={[styles.groupAvatar, { borderStyle: 'dashed' }]}><Ionicons name="people" size={22} color={colors.ink} /></View>
+              <T weight="bold" size={13} color={colors.ink}>+ crew</T>
             </Pressable>
           )}
         </ScrollView>
@@ -160,7 +159,6 @@ export function PoolsScreen({ renderBar, onBalance, intent, openPool, openCrew }
           <View style={styles.empty}>
             <T size={34}>🦗</T>
             <H size={22} color={colors.deep} style={{ textAlign: 'center' }}>quiet in here</H>
-            <T color={colors.muted} style={{ textAlign: 'center' }}>start one in two taps. your crew gets a push.</T>
             <View style={[styles.wrapRow, { justifyContent: 'center' }]}>
               {QUICK.filter((t) => t.mode !== 'members').slice(0, 4).map((t) => (
                 <Chip key={t.key} label={`${t.emoji} ${t.label}`} onPress={() => setView({ kind: 'create', draft: {
@@ -173,7 +171,7 @@ export function PoolsScreen({ renderBar, onBalance, intent, openPool, openCrew }
 
         <PillButton label="start a pool" onPress={() => setView({ kind: 'create' })} icon={<Ionicons name="add" size={18} color={colors.white} />} />
         {newCrew && <NewCrewSheet onClose={() => setNewCrew(false)} onMade={(c) => { setNewCrew(false); setView({ kind: 'crew', id: c.id, invite: true }); }} />}
-        <T size={12} color={colors.muted} style={{ textAlign: 'center' }}>pools use free coins only. coins have no cash value.</T>
+        <T size={12} color={colors.muted} style={{ textAlign: 'center' }}>free coins · no cash value</T>
       </View>
     </ScrollView>
   );
@@ -303,10 +301,6 @@ function ChallengeCard({ onUse }: { onUse: (d: Draft) => void }) {
 
   return (
     <View style={styles.challenge}>
-      <View style={styles.between}>
-        <Eyebrow label="random challenge" tone="white" />
-        <T size={13} weight="semi" color={colors.white}>no ideas? roll the dice</T>
-      </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {crews.map((g) => (
           <Pressable key={g.id} onPress={() => setCrewName(g.name)} style={[styles.miniChip, g.name === crewName && styles.miniChipOn]} accessibilityRole="button" accessibilityState={{ selected: g.name === crewName }}>
@@ -317,8 +311,8 @@ function ChallengeCard({ onUse }: { onUse: (d: Draft) => void }) {
       <Animated.View style={[styles.challengeBody, { transform: [{ scale: pop }] }]}>
         {c ? (
           <>
-            <T size={13} weight="bold" color={colors.brand}>{c.emoji} {c.category}</T>
-            <H size={26} color={colors.deep}>{c.question}</H>
+            <T size={40}>{c.emoji}</T>
+            <H size={28} color={colors.deep}>{c.question}</H>
             <View style={styles.wrapRow}>
               {c.outcomes.map((o, i) => (
                 <View key={o} style={styles.outcome}>
@@ -710,25 +704,25 @@ function PoolCard({ p, onPress }: { p: Pool; onPress: () => void }) {
   const won = p.status === 'resolved' && mine && mine.optionId === p.resolvedOptionId;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={p.question}
-      style={({ pressed }) => [styles.card, { borderLeftWidth: 5, borderLeftColor: tone.fg }, pressed && { transform: [{ scale: 0.985 }] }]}>
-      <View style={{ flex: 1, gap: 8 }}>
+      style={({ pressed }) => [styles.card, styles.poolCard, pressed && { transform: [{ scale: 0.985 }] }]}>
+      <View style={{ flex: 1, gap: 12 }}>
         <View style={styles.cardTop}>
-          <View style={[styles.statusPill, { backgroundColor: tone.bg }]}><T size={11} weight="bold" color={tone.fg}>{tone.label.toUpperCase()}</T></View>
-          <T size={12} weight="semi" color={colors.muted} numberOfLines={1} style={{ flex: 1 }}>{p.groupName}{(p.round ?? 1) > 1 || p.repeat ? ` · 🔁 ${p.round ?? 1}` : ''}</T>
-          {p.closesAt && p.status === 'open' && !closed && <T size={12} weight="bold" color={left < 3600000 ? colors.orange : colors.muted}>⏰ {timeLeft(p.closesAt)}</T>}
+          <T size={12} weight="bold" color={colors.muted} numberOfLines={1} style={{ flex: 1 }}>{p.groupName.toUpperCase()}{(p.round ?? 1) > 1 || p.repeat ? ` · 🔁 ${p.round ?? 1}` : ''}</T>
+          {p.closesAt && p.status === 'open' && !closed
+            ? <View style={[styles.statusPill, { backgroundColor: left < 3600000 ? colors.orange : colors.ink }]}><T size={12} weight="bold" color={colors.white}>⏰ {timeLeft(p.closesAt)}</T></View>
+            : tone.label !== 'open' && <View style={[styles.statusPill, { backgroundColor: tone.bg }]}><T size={11} weight="bold" color={tone.fg}>{tone.label.toUpperCase()}</T></View>}
         </View>
-        <T weight="bold" size={17} color={colors.deep} numberOfLines={3}>{p.question}</T>
-        {p.forfeit && p.status !== 'resolved' && <T size={12} color={colors.muted} numberOfLines={1}>🎲 wrong side {p.forfeit}</T>}
+        <H size={24} color={colors.deep} numberOfLines={3}>{p.question}</H>
         <View style={styles.cardBottom}>
           <View style={styles.faces}>
-            {p.entries.slice(0, 5).map((e, i) => <View key={e.userId} style={{ marginLeft: i ? -8 : 0 }}><Avatar id={e.userId} size={24} /></View>)}
-            <T size={12} weight="bold" color={colors.muted} style={{ marginLeft: p.entries.length ? 8 : 0, alignSelf: 'center' }}>{whoIn(p)}{p.comments ? ` · 💬 ${p.comments}` : ''}</T>
+            {p.entries.slice(0, 5).map((e, i) => <View key={e.userId} style={{ marginLeft: i ? -8 : 0 }}><Avatar id={e.userId} size={28} /></View>)}
+            {p.comments ? <T size={13} weight="bold" color={colors.muted} style={{ marginLeft: 8, alignSelf: 'center' }}>💬 {p.comments}</T> : null}
           </View>
-          <View style={styles.inline}><Coin size={14} /><H size={20} color={colors.deep}>{p.entries.length * p.stake}</H></View>
+          <View style={styles.inline}><Coin size={18} /><H size={24} color={colors.deep}>{p.entries.length * p.stake}</H></View>
         </View>
-        {p.status === 'open' && !closed && !mine && <View style={styles.callIt}><T weight="bold" size={13} color={colors.deepFixed}>make your call 👉</T></View>}
-        {myLabel && p.status !== 'resolved' && <T size={12} weight="bold" color={colors.brand}>your pick: {myLabel}</T>}
-        {won && <T size={12} weight="bold" color={colors.win}>🏆 you called it</T>}
+        {p.status === 'open' && !closed && !mine && <View style={styles.callIt}><T weight="bold" size={16} color={colors.white}>CALL IT →</T></View>}
+        {myLabel && p.status !== 'resolved' && <View style={styles.myPick}><T size={14} weight="bold" color={colors.inkFixed}>you said: {myLabel}</T></View>}
+        {won && <T size={14} weight="bold" color={colors.win}>🏆 called it</T>}
       </View>
     </Pressable>
   );
@@ -1188,7 +1182,9 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statusPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
-  callIt: { alignSelf: 'flex-start', backgroundColor: colors.yellow, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  callIt: { backgroundColor: colors.ink, borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
+  myPick: { alignSelf: 'flex-start', backgroundColor: colors.yellow, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
+  poolCard: { borderWidth: 2, borderColor: colors.ink },
   nightStart: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.card, padding: 14, borderWidth: 1.5, borderColor: colors.line, borderStyle: 'dashed' },
   nightCard: { backgroundColor: colors.royal, borderRadius: radius.card, padding: 16, gap: 10, ...shadow.soft },
   nightInput: { backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: colors.white },

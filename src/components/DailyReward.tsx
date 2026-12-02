@@ -20,12 +20,12 @@ export function DailyReward({ daily, onClaim, onLater }: { daily: Daily; onClaim
   return (
     <View style={styles.scrim}>
       <Animated.View style={[styles.card, { opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }]}>
-        <LinearGradient colors={[colors.sky, colors.brand]} style={styles.top}>
-          <T weight="bold" color={colors.white}>{n > 1 ? `day ${n} in a row 🔥` : 'your daily coins'}</T>
+        <LinearGradient colors={[colors.hero, colors.hero]} style={styles.top}>
+          <T weight="bold" color={colors.ink}>{n > 1 ? `day ${n} in a row 🔥` : 'your daily coins'}</T>
           <Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['-8deg', '8deg', '-8deg'] }) }] }}>
             <Coin size={64} />
           </Animated.View>
-          <H size={56} color={colors.white}>+{daily.amount}</H>
+          <H size={56} color={colors.ink}>+{daily.amount}</H>
         </LinearGradient>
         <View style={styles.body}>
           <View style={styles.days}>
@@ -42,7 +42,7 @@ export function DailyReward({ daily, onClaim, onLater }: { daily: Daily; onClaim
             })}
           </View>
           <T size={13} weight="semi" color={colors.muted} style={{ textAlign: 'center' }}>
-            {n >= 6 ? 'max streak. keep it alive for 10 a day.' : `come back tomorrow for +${dailyAmount(n + 1)}. miss a day and it resets.`}
+            {n >= 6 ? 'max streak 🔥 10 a day' : `tomorrow: +${dailyAmount(n + 1)} 🔥`}
           </T>
           <PillButton label={`claim +${daily.amount} coins`} busy={busy} onPress={async () => { setBusy(true); try { await onClaim(); } finally { setBusy(false); } }} />
           <Pressable onPress={onLater} accessibilityRole="button" style={{ alignSelf: 'center', padding: 4 }}>

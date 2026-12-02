@@ -9,7 +9,7 @@ export type RenderBar = (tone: BarTone) => React.ReactNode;
 export function TopBar({ tone, topInset, balance, streak, onCoins, missions, onMissions }: { tone: BarTone; topInset: number; balance: number; streak: number; onCoins: () => void; missions?: { done: number; total: number }; onMissions?: () => void }) {
   return (
     <View style={[styles.bar, { paddingTop: topInset + 8 }]} pointerEvents="box-none">
-      <Wordmark size={32} color={tone === 'light' ? colors.brand : colors.white} />
+      <Wordmark size={32} color={colors.ink} />
       <View style={styles.right}>
         {streak > 0 && <View style={styles.streak}><T weight="bold" size={14} color={colors.deepFixed}>🔥 {streak}</T></View>}
         {missions && (

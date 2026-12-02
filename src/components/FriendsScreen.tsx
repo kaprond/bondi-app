@@ -12,6 +12,7 @@ import {
 } from '../social';
 import { colors, fonts, radius, shadow } from '../theme';
 import { Chip, Eyebrow, H, PillButton, T } from './ui';
+import { pop } from './ui';
 import { RenderBar } from './TopBar';
 import { BlobHeader } from './Blob';
 import { PersonSheet } from './PersonSheet';
@@ -44,9 +45,8 @@ export function FriendsScreen({ renderBar, onPoolWith }: { renderBar: RenderBar;
       <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <BlobHeader>{renderBar('media')}
 <View style={styles.band}>
-          <Eyebrow label={`${friends.length} friends`} tone="white" />
-          <H size={40} color={colors.white}>your <H size={40} color={colors.yellow}>people</H></H>
-          <T weight="semi" color={colors.white} size={16}>LetsJam is better with the besties. invite them and you both get 10 coins.</T>
+          <H size={40} color={colors.ink}>your <H size={40} color={colors.white} style={pop}>people</H></H>
+          <T weight="bold" color={colors.ink} size={16}>invite a friend · you both get +10</T>
           <View style={styles.inviteRow}>
             <View style={styles.code}>
               <T size={12} weight="bold" color={colors.muted}>your code</T>
