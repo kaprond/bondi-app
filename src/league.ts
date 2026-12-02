@@ -40,7 +40,7 @@ function rng(seed: string) {
 
 const NAMES = ['bram', 'fenna', 'yara', 'luuk', 'sanne', 'mo', 'ilse', 'thijs', 'noa', 'jesse', 'roos', 'milan', 'zoë', 'ruben', 'evi', 'sem', 'lieke', 'daan.v', 'iris', 'kees', 'anouk', 'joep', 'femke', 'stijn', 'nina', 'tim', 'eva', 'bas'];
 const EMOJI = ['🦊', '🐙', '🛵', '🌊', '🍕', '🎧', '🐸', '🦄', '🔥', '🌵', '🏄', '😎'];
-const COLORS = ['#0095B6', '#F9C500', '#E16632', '#28275F', '#8FD3E3', '#14B87A', '#FF8FB1', '#005264'];
+const COLORS = ['#00B4D8', '#F9C500', '#E16632', '#28275F', '#8FD3E3', '#14B87A', '#FF8FB1', '#005264'];
 
 export interface Row { id: string; name: string; emoji?: string; color?: string; won: number; you?: boolean; friend?: boolean; rank: number }
 

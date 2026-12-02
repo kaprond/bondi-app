@@ -52,7 +52,7 @@ export function WarmUp({ topInset, bottomInset, onDone }: { topInset: number; bo
   const turns = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '1800deg'] });
 
   return (
-    <LinearGradient colors={[colors.royal, '#1765A9']} style={{ flex: 1 }}>
+    <LinearGradient colors={[colors.royal, colors.blue]} style={{ flex: 1 }}>
       {won && <Confetti />}
       <ScrollView contentContainerStyle={[styles.body, { paddingTop: topInset + 20, paddingBottom: bottomInset + 24 }]}>
         <View style={styles.between}>

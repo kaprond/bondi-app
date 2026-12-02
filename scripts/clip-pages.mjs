@@ -31,8 +31,8 @@ export function page(c) {
 <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="${title}" />
 <meta name="twitter:description" content="${desc}" /><meta name="twitter:image" content="${img}" />
-<meta name="theme-color" content="#0095B6" />
-<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#0095B6;color:#fff;font:700 18px system-ui,sans-serif}a{color:#fff}</style>
+<meta name="theme-color" content="#00B4D8" />
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#00B4D8;color:#0A0A0A;font:700 18px system-ui,sans-serif}a{color:#0A0A0A}</style>
 <script>location.replace('/?c=${c.id}' + (location.search ? '&' + location.search.slice(1) : ''));</script>
 </head><body><a href="/?c=${c.id}">open the clip on LetsJam</a></body></html>
 `;

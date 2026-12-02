@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { colors } from '../theme';
 
-const PALETTE = [colors.yellow, colors.white, colors.sun, colors.orange, '#8FD3E3'];
+const PALETTE = [colors.yellow, colors.white, colors.sun, colors.orange, '#0A0A0A'];
 
 /** A short burst of brand-coloured confetti. Skipped when the system asks for reduced motion. */
 export function Confetti({ count = 28 }: { count?: number }) {

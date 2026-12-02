@@ -1,8 +1,8 @@
-import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 import { H, PillButton, T } from './ui';
-import { ART_HERO } from './Blob';
+import { HeroBlock } from './Blob';
 import { useEffect } from 'react';
 import { track } from '../track';
 
@@ -17,7 +17,7 @@ export function Welcome({ onAccept, topInset, bottomInset, invitedBy }: { onAcce
   ];
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.royal }} contentContainerStyle={[styles.wrap, { paddingTop: topInset + 16, paddingBottom: bottomInset + 24 }]}>
-      <Image source={ART_HERO} style={[styles.hero, { width: hero, height: hero }]} accessibilityLabel="letsjam" />
+      <HeroBlock size={hero} />
       <View style={{ gap: 8 }}>
         <H size={40} color={colors.white}>call it with{'\n'}your <H size={40} color={colors.yellow}>crew</H></H>
         <T weight="semi" size={17} color={colors.white}>friend pools on anything. free coins, no cash.</T>
@@ -49,7 +49,6 @@ export function Welcome({ onAccept, topInset, bottomInset, invitedBy }: { onAcce
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, paddingHorizontal: 22, gap: 18, justifyContent: 'space-between' },
-  hero: { alignSelf: 'center', borderRadius: 36 },
   invite: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.yellow, borderRadius: radius.card, paddingHorizontal: 16, paddingVertical: 12 },
   steps: { backgroundColor: colors.card, borderRadius: radius.card, padding: 16, gap: 14 },
   step: { flexDirection: 'row', alignItems: 'center', gap: 12 },

@@ -23,7 +23,7 @@ export function LeagueScreen({ topInset, onClose }: { topInset: number; onClose:
 
   return (
     <View style={styles.page}>
-      <LinearGradient colors={[colors.sky, colors.brand]} style={[styles.head, { paddingTop: topInset + 12 }]}>
+      <LinearGradient colors={[colors.royal, colors.blue]} style={[styles.head, { paddingTop: topInset + 12 }]}>
         <View style={styles.top}>
           <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="back" style={styles.back}><Ionicons name="chevron-down" size={22} color={colors.deep} /></Pressable>
           <View style={styles.ends}><Ionicons name="time-outline" size={14} color={colors.deep} /><T size={13} weight="bold" color={colors.deep}>ends in {endsIn()}</T></View>

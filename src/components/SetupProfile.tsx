@@ -7,7 +7,7 @@ import { ProfileEditor } from './ProfileScreen';
 /** Onboarding step 2: pick a look and a handle so friends can find you. */
 export function SetupProfile({ topInset, onDone }: { topInset: number; onDone: () => void }) {
   return (
-    <LinearGradient colors={[colors.brand, colors.sky]} style={{ flex: 1 }}>
+    <LinearGradient colors={[colors.royal, colors.blue]} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={[styles.body, { paddingTop: topInset + 24 }]} keyboardShouldPersistTaps="handled">
         <View style={styles.between}>
           <T weight="bold" color={colors.white}>step 2 of 2</T>

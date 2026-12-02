@@ -1,60 +1,51 @@
 import { Appearance } from 'react-native';
 
-/** LetsJam brand tokens. Brand palette: #051320 #0095B6 #FFFFFF #FFF000 #1765A9 #28275F #E16632 #F9C500 #224C89.
- *  Everything else here (soft/sky/deep/cloud/tint/line/muted/win) is a tint or a functional colour derived from it. */
+/** LetsJam brand tokens (brand C, Dec 2026): one loud teal, ink black, paper white. Inter Tight.
+ *  Token names are kept from the old palette so every screen picks the new look up without edits:
+ *  brand = primary actions (black pills, selected chips), sky/brandSoft = the teal, yellow = the highlight (now teal). */
 const light = {
-  brand: '#0095B6',      // main
-  brandSoft: '#33AAC5',  // headings, secondary buttons on the site
-  sky: '#54B8CE',        // full-width section background
-  deep: '#005264',       // heading text on teal
-  ink: '#051320',        // palette: near-black navy
-  muted: '#6B7C82',
-  cloud: '#F1F9FB',      // page background (teal-tinted white)
-  tint: '#E3F4F8',       // selected surfaces
-  line: '#D5ECF2',
+  brand: '#0A0A0A',      // primary buttons, selected chips, links
+  brandSoft: '#00B4D8',  // teal accents (eyebrows)
+  sky: '#00B4D8',        // full-width teal sections
+  deep: '#0A0A0A',       // headings
+  ink: '#0A0A0A',        // body text
+  muted: '#5C6368',
+  cloud: '#F4F4F1',      // page background (paper)
+  tint: '#DDF5FA',       // selected surfaces (teal wash)
+  line: '#E2E2DD',
   white: '#FFFFFF',
-  yellow: '#FFF000',     // highlight word
-  sun: '#F9C500',        // palette: gold (coins)
-  orange: '#E16632',     // promo / loss
-  royal: '#28275F',      // palette: indigo (challenge card)
-  blue: '#1765A9',       // palette
-  navy: '#224C89',       // palette
+  yellow: '#00B4D8',     // highlight word / badges: now the teal
+  sun: '#F9C500',        // coins only
+  orange: '#FF5A1F',     // loss / promo
+  royal: '#0A0A0A',      // dark hero surfaces (welcome, challenge card)
+  blue: '#1C1C1C',
+  navy: '#0A0A0A',
   win: '#14B87A',
-  scrim: 'rgba(0, 30, 38, 0.55)',
+  scrim: 'rgba(10, 10, 10, 0.55)',
   card: '#FFFFFF',       // surfaces (cards, sheets, inputs)
-  inkFixed: '#051320',   // text on always-light surfaces (yellow, white QR box)
-  deepFixed: '#005264',
-  mutedFixed: '#6B7C82',
+  inkFixed: '#0A0A0A',   // text on always-light surfaces (teal, white QR box)
+  deepFixed: '#0A0A0A',
+  mutedFixed: '#5C6368',
 };
 
-/** Dark mode: follows the phone setting when the app starts. Brand colours stay; surfaces and text flip. */
-const dark: typeof light = {
-  ...light,
-  deep: '#D9F2F8',       // headings
-  ink: '#E8F5F8',        // body text
-  muted: '#93ABB2',
-  cloud: '#07171E',      // page background
-  tint: '#16343F',
-  line: '#24434E',
-  card: '#11262F',
-  scrim: 'rgba(0, 0, 0, 0.62)',
-};
-
-export const isDark = (() => { try { return Appearance.getColorScheme() === 'dark'; } catch { return false; } })();
-export const colors = isDark ? dark : light;
+/** One look everywhere: the brand is a light, loud look, so dark mode is off (app.json is light-only too). */
+export const isDark = false;
+void Appearance;
+export const colors = light;
 
 export const fonts = {
-  display: 'Baloo2_700Bold',
-  displaySemi: 'Baloo2_600SemiBold',
-  displayHeavy: 'Baloo2_800ExtraBold',
-  body: 'Quicksand_500Medium',
-  bodySemi: 'Quicksand_600SemiBold',
-  bodyBold: 'Quicksand_700Bold',
+  display: 'InterTight_800ExtraBold',
+  displaySemi: 'InterTight_700Bold',
+  displayHeavy: 'InterTight_900Black',
+  body: 'InterTight_500Medium',
+  bodySemi: 'InterTight_600SemiBold',
+  bodyBold: 'InterTight_700Bold',
 };
 
 export const radius = { card: 22, sheet: 30, pill: 999 };
 
+/** Hard offset shadows, no blur: the brand's sticker look. */
 export const shadow = {
-  soft: { shadowColor: '#00495A', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
-  button: { shadowColor: '#006A82', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 6 },
+  soft: { shadowColor: '#0A0A0A', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 5, height: 5 }, elevation: 4 },
+  button: { shadowColor: '#0A0A0A', shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 3, height: 3 }, elevation: 3 },
 };
