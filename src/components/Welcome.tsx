@@ -1,39 +1,79 @@
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { colors, radius } from '../theme';
+import { useEffect, useRef, useState } from 'react';
+import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, ScrollViewInstance, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { colors, fonts, radius } from '../theme';
 import { H, PillButton, T } from './ui';
-import { HeroBlock } from './Blob';
-import { useEffect } from 'react';
 import { track } from '../track';
+import { haptic } from '../haptics';
+
+/** First open: three swipe cards that show the whole game, then the 18+ gate. */
+const CARDS: { big: string; line: string; art: string[] }[] = [
+  { big: 'ASK\nANYTHING.', line: 'who’s late, who wins, who caves.', art: ['⏰', '⚽', '💍'] },
+  { big: 'CREW\nCALLS IT.', line: 'everyone picks a side with free coins.', art: ['🙋', '🙅', '🙋'] },
+  { big: 'WINNERS\nTAKE THE POT.', line: 'right calls split it. receipts forever.', art: ['🏆', '🪙', '🔥'] },
+];
 
 export function Welcome({ onAccept, topInset, bottomInset, invitedBy }: { onAccept: () => void; topInset: number; bottomInset: number; invitedBy?: string }) {
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const [i, setI] = useState(0);
+  const [h, setH] = useState(0);
+  const list = useRef<ScrollViewInstance>(null);
   useEffect(() => { track('welcome_seen', { invited: !!invitedBy }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const hero = Math.min(width - 44, 360, height * 0.4);
+  const last = i === CARDS.length - 1;
+  const go = (n: number) => { haptic.tap(); setI(n); list.current?.scrollTo({ x: n * width, animated: true }); };
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setI(Math.round(e.nativeEvent.contentOffset.x / Math.max(width, 1)));
+
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.royal }} contentContainerStyle={[styles.wrap, { paddingTop: topInset + 16, paddingBottom: bottomInset + 24 }]}>
-      <HeroBlock size={hero} />
-      <View style={{ gap: 8 }}>
-        <H size={40} color={colors.white}>call it with{'\n'}your <H size={40} color={colors.yellow}>crew</H></H>
-        <T weight="bold" size={17} color={colors.white}>call anything with your crew. free coins.</T>
+    <View style={[styles.page, { paddingTop: topInset + 12, paddingBottom: bottomInset + 20 }]}>
+      <View style={styles.top}>
+        <T weight="bold" size={22} color={colors.ink} style={{ fontFamily: fonts.displayHeavy, letterSpacing: -1 }}>LETSJAM</T>
+        {!last && <Pressable onPress={() => go(CARDS.length - 1)} hitSlop={12} accessibilityRole="button"><T weight="bold" color={colors.ink}>skip</T></Pressable>}
       </View>
-      {invitedBy && (
-        <View style={styles.invite}>
-          <T size={22}>🎉</T>
-          <View style={{ flex: 1 }}>
-            <T weight="bold" color={colors.deepFixed}>@{invitedBy} invited you</T>
-            <T size={13} weight="semi" color={colors.deepFixed}>join now and you both get +10 coins</T>
+
+      <ScrollView ref={list} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} onScroll={onScroll} scrollEventThrottle={64} style={{ flex: 1 }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
+        {CARDS.map((c, n) => (
+          <View key={n} style={[styles.card, { width, height: h || undefined }]}>
+            <View style={styles.art}>
+              {c.art.map((a, k) => (
+                <View key={k} style={[styles.sticker, { transform: [{ rotate: `${(k - 1) * 8}deg` }, { translateY: k === 1 ? -14 : 0 }] }]}>
+                  <T size={46}>{a}</T>
+                </View>
+              ))}
+            </View>
+            <H size={58} color={colors.ink} style={{ lineHeight: 54, letterSpacing: -2.5 }}>{c.big}</H>
+            <T weight="bold" size={19} color={colors.ink}>{c.line}</T>
           </View>
+        ))}
+      </ScrollView>
+
+      <View style={styles.foot}>
+        {invitedBy && (
+          <View style={styles.invite}>
+            <T size={20}>🎉</T>
+            <T weight="bold" color={colors.inkFixed} style={{ flex: 1 }}>@{invitedBy} invited you · you both get +10</T>
+          </View>
+        )}
+        <View style={styles.dots}>
+          {CARDS.map((_, n) => <View key={n} style={[styles.dot, n === i && styles.dotOn]} />)}
         </View>
-      )}
-      <View style={{ gap: 12 }}>
-        <PillButton label={invitedBy ? "i’m 18+ · let’s go" : "i’m 18+ · play a round"} variant="white" onPress={onAccept} />
-        <T size={12} color={colors.white} style={{ textAlign: 'center' }}>18+ · coins are free, never cash</T>
+        {last
+          ? <PillButton label={invitedBy ? 'i’m 18+ · join the crew' : 'i’m 18+ · let’s go'} onPress={onAccept} />
+          : <PillButton label="next" onPress={() => go(i + 1)} />}
+        <T size={12} weight="semi" color={colors.ink} style={{ textAlign: 'center' }}>18+ · coins are free, never cash</T>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexGrow: 1, paddingHorizontal: 22, gap: 18, justifyContent: 'space-between' },
-  invite: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.yellow, borderRadius: radius.card, paddingHorizontal: 16, paddingVertical: 12 },
+  page: { flex: 1, backgroundColor: colors.hero },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22 },
+  card: { paddingHorizontal: 22, justifyContent: 'center', gap: 16 },
+  art: { flexDirection: 'row', gap: 14, marginBottom: 18 },
+  sticker: { width: 86, height: 86, borderRadius: 24, backgroundColor: colors.white, borderWidth: 3, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center',
+    shadowColor: colors.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 4, height: 4 }, elevation: 4 },
+  foot: { paddingHorizontal: 22, gap: 14 },
+  invite: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.white, borderRadius: radius.card, borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 14, paddingVertical: 10 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(10,10,10,0.25)' },
+  dotOn: { width: 28, backgroundColor: colors.ink },
 });

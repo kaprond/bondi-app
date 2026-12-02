@@ -28,10 +28,10 @@ export function CreatorScreen({ renderBar, onBalance }: { renderBar: RenderBar; 
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: 32 }}>
-      <View style={{ backgroundColor: colors.royal }}>{renderBar('media')}</View>
+      <View style={{ backgroundColor: colors.hero }}>{renderBar('media')}</View>
       <View style={styles.band}>
-        <H size={34} color={colors.white}>post a clip, earn on every call</H>
-        <T weight="bold" color={colors.yellow}>{pct}% of every call, in coins</T>
+        <H size={34} color={colors.ink}>post a clip, earn on every call</H>
+        <T weight="bold" color={colors.ink}>{pct}% of every call, in coins</T>
         <View style={styles.stats}>
           <Stat label="earned" value={earned.toLocaleString('en')} coin />
           <Stat label="calls on your clips" value={plays.toLocaleString('en')} />
@@ -248,7 +248,7 @@ function PausePicker({ uri, pauseAt, duration, onLoad, onPause }: { uri: string;
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.cloud },
-  band: { backgroundColor: colors.royal, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 22, gap: 12, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  band: { backgroundColor: colors.hero, borderBottomWidth: 3, borderColor: colors.ink, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 22, gap: 12, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
   body: { padding: 18, gap: 16 },
   stats: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 12, gap: 2 },

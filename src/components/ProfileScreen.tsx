@@ -55,18 +55,18 @@ export function ProfileScreen({ renderBar, balance, daily, onClaim, onFriends, o
         <View style={styles.me}>
           <Avatar id="me" size={88} ring={colors.white} />
           <View style={{ flex: 1, gap: 2 }}>
-            <H size={32} color={colors.white}>{p.name}</H>
-            <T weight="semi" color={colors.white}>@{p.handle} · {p.city}</T>
+            <H size={32} color={colors.ink}>{p.name}</H>
+            <T weight="semi" color={colors.ink}>@{p.handle} · {p.city}</T>
             <Pressable onPress={() => setEditing(true)} style={styles.edit} accessibilityRole="button">
               <Ionicons name="create-outline" size={15} color={colors.deep} /><T size={13} weight="bold" color={colors.deep}>edit profile</T>
             </Pressable>
           </View>
         </View>
-        {!!p.bio && <T weight="semi" color={colors.white}>“{p.bio}”</T>}
+        {!!p.bio && <T weight="semi" color={colors.ink}>“{p.bio}”</T>}
         <Pressable onPress={onFriends} style={styles.social} accessibilityRole="button">
-          <T weight="bold" color={colors.white}>{nFriends} friends</T><T color={colors.white}>·</T>
-          <T weight="bold" color={colors.white}>{crewList().length} crews</T><T color={colors.white}>·</T>
-          <T weight="bold" color={colors.yellow}>{got}/{badges.length} badges</T>
+          <T weight="bold" color={colors.ink}>{nFriends} friends</T><T color={colors.ink}>·</T>
+          <T weight="bold" color={colors.ink}>{crewList().length} crews</T><T color={colors.ink}>·</T>
+          <T weight="bold" color={colors.ink}>{got}/{badges.length} badges</T>
         </Pressable>
       </View></BlobHeader>
 

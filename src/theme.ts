@@ -17,7 +17,8 @@ const light = {
   yellow: '#00B4D8',     // highlight word / badges: now the teal
   sun: '#F9C500',        // coins only
   orange: '#FF5A1F',     // loss / promo
-  royal: '#0A0A0A',      // dark hero surfaces (welcome, challenge card)
+  royal: '#0A0A0A',      // dark cards (challenge card)
+  hero: '#00B4D8',       // hero bands and onboarding: teal with ink text
   blue: '#1C1C1C',
   navy: '#0A0A0A',
   win: '#14B87A',

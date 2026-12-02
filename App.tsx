@@ -279,8 +279,8 @@ function Shell() {
 
   const welcomeDone = async () => {
     setSound(true); setAgeOk(true); setSetup(true); AsyncStorage.setItem(AGE_KEY, '1').catch(() => {});
-    // first minute: play a practice pool before anything else (invited people go straight to their real pool/crew)
-    if (!invite?.pool && !invite?.crew) setWarmup(true);
+    // the swipe cards already showed how it works: no practice round, and no daily-coins pop-up on the very first open
+    setShowDaily(false);
     track('welcome_done', { invited: !!invite, via: invite?.crew ? 'crew' : invite?.pool ? 'pool' : invite ? 'friend' : 'none' });
     if (!invite) return;
     clearInviteFromUrl();
@@ -311,7 +311,7 @@ function Shell() {
       <T weight="semi" color={colors.white} style={{ textAlign: 'center' }}>everything’s deleted. close LetsJam and open it again if you ever want to start fresh.</T>
     </View>
   );
-  if (ageOk === null) return <View style={{ flex: 1, backgroundColor: colors.brand }} />;
+  if (ageOk === null) return <View style={{ flex: 1, backgroundColor: colors.hero }} />;
   if (!ageOk) return <Welcome topInset={insets.top} bottomInset={insets.bottom} invitedBy={invite?.from} onAccept={welcomeDone} />;
 
   if (setup && warmup) return <WarmUp topInset={insets.top} bottomInset={insets.bottom} onDone={() => setWarmup(false)} />;

@@ -20,6 +20,7 @@ import { toast } from '../bus';
 import { shareText } from '../share';
 import { colors, fonts, isDark, radius, shadow } from '../theme';
 import { Chip, Coin, Eyebrow, FadeIn, H, PillButton, SkeletonRows, T } from './ui';
+import { pop } from './ui';
 import { haptic } from '../haptics';
 import { CREW_EMOJI, InviteSheet, NewCrewSheet, shareCrew } from './CrewSheets';
 import { CreatePoll, PollCard } from './Polls';
@@ -116,7 +117,7 @@ export function PoolsScreen({ renderBar, onBalance, intent, openPool, openCrew }
       refreshControl={<RefreshControl refreshing={pulling} onRefresh={pullRefresh} tintColor={colors.white} colors={[colors.brand]} />}>
       <BlobHeader>{renderBar('media')}
 <View style={styles.band}>
-        <H size={48} color={colors.white}>call <H size={48} color={colors.yellow}>it.</H></H>
+        <H size={48} color={colors.ink}>call <H size={48} color={colors.white} style={pop}>it.</H></H>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.groups}>
           <Pressable style={styles.newGroup} onPress={() => setView({ kind: 'create' })} accessibilityRole="button" accessibilityLabel="new pool">
             <Ionicons name="add" size={26} color={colors.brand} />
@@ -124,13 +125,13 @@ export function PoolsScreen({ renderBar, onBalance, intent, openPool, openCrew }
           {crews.map((g) => (
             <Pressable key={g.id} style={styles.groupItem} onPress={() => setView({ kind: 'crew', id: g.id })} accessibilityRole="button" accessibilityLabel={`${g.name} feed and standings`}>
               <View style={styles.groupAvatar}><T size={22}>{g.emoji}</T></View>
-              <T weight="bold" size={13} color={colors.white}>{g.name} · {g.memberIds.length}</T>
+              <T weight="bold" size={13} color={colors.ink}>{g.name} · {g.memberIds.length}</T>
             </Pressable>
           ))}
           {crews.length > 0 && (
             <Pressable style={styles.groupItem} onPress={() => setNewCrew(true)} accessibilityRole="button" accessibilityLabel="new crew">
-              <View style={[styles.groupAvatar, { borderStyle: 'dashed' }]}><Ionicons name="people" size={22} color={colors.white} /></View>
-              <T weight="bold" size={13} color={colors.white}>+ crew</T>
+              <View style={[styles.groupAvatar, { borderStyle: 'dashed' }]}><Ionicons name="people" size={22} color={colors.ink} /></View>
+              <T weight="bold" size={13} color={colors.ink}>+ crew</T>
             </Pressable>
           )}
         </ScrollView>

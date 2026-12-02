@@ -4,6 +4,9 @@ import { haptic } from '../haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts, radius, shadow } from '../theme';
 
+/** Highlight word on teal: white with a hard ink shadow so it reads. */
+export const pop = { textShadowColor: colors.ink, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0.01 };
+
 export function Wordmark({ size = 30, color = colors.white }: { size?: number; color?: string }) {
   return <Text style={{ fontFamily: fonts.displayHeavy, fontSize: size * 0.82, color, letterSpacing: -size * 0.04, lineHeight: size * 1.15 }}>LETSJAM</Text>;
 }
