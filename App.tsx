@@ -33,6 +33,7 @@ import { SetupProfile } from './src/components/SetupProfile';
 import { LIVE, rpc } from './src/backend';
 import { befriendInviter, refreshSocial, friendList, incomingList, inviteCode, inviteLink, syncMyStats, useSocial } from './src/social';
 import { H, T } from './src/components/ui';
+import { TabIcon } from './src/components/TabIcon';
 import { BlobBanner } from './src/components/Blob';
 import { BarTone, TopBar } from './src/components/TopBar';
 import { Welcome } from './src/components/Welcome';
@@ -42,7 +43,7 @@ import { setScreen } from './src/errors';
 import { track } from './src/track';
 import { recordShare, setSound, useStats } from './src/session';
 import { Toast } from './src/components/Toast';
-import { colors, radius } from './src/theme';
+import { colors, radius, shadow } from './src/theme';
 import { FeedClip, Side, Stake } from './src/types';
 
 type Tab = 'feed' | 'pools' | 'create' | 'friends' | 'me';
@@ -392,8 +393,10 @@ function Shell() {
             <Pressable key={key} onPress={() => { setTab(key); if (key !== 'pools') setPoolIntent(undefined); }} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={soon ? 'clips, coming soon' : undefined}>
               {dot > 0 && <View style={styles.dot}><T size={10} weight="bold" color={colors.white}>{dot}</T></View>}
               {soon && <View style={styles.soon}><T size={9} weight="bold" color={colors.deepFixed}>soon</T></View>}
-              <Ionicons name={(on ? icon : `${icon}-outline`) as keyof typeof Ionicons.glyphMap} size={24} color={on ? colors.brand : colors.muted} />
-              <T weight="bold" size={12} color={on ? colors.brand : colors.muted}>{label}</T>
+              <View style={[styles.tabPill, on && styles.tabPillOn]}>
+                <TabIcon name={key} color={on ? colors.ink : colors.white} on={on} />
+                <T weight="bold" size={11} color={on ? colors.ink : 'rgba(255,255,255,0.6)'} style={styles.tabLabel}>{label}</T>
+              </View>
             </Pressable>
           );
         })}
@@ -446,10 +449,13 @@ const styles = StyleSheet.create({
   wideRoot: { backgroundColor: colors.royal, alignItems: 'center' },
   wideCol: { width: '100%', maxWidth: 680, backgroundColor: colors.cloud },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
-  postBtn: { position: 'absolute', left: 16, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.yellow, borderRadius: radius.pill, paddingLeft: 8, paddingRight: 12, paddingVertical: 6 },
-  tabs: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  dot: { position: 'absolute', top: -4, left: '56%', zIndex: 1, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
+  postBtn: { position: 'absolute', left: 16, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.hero, borderWidth: 2, borderColor: colors.ink, borderRadius: radius.pill, paddingLeft: 8, paddingRight: 12, paddingVertical: 5, ...shadow.button },
+  tabs: { flexDirection: 'row', backgroundColor: colors.ink, paddingTop: 8, paddingHorizontal: 10 },
+  tab: { flex: 1, alignItems: 'center' },
+  tabPill: { alignItems: 'center', gap: 3, paddingHorizontal: 18, paddingTop: 6, paddingBottom: 5, borderRadius: 18 },
+  tabPillOn: { backgroundColor: colors.hero },
+  tabLabel: { textTransform: 'uppercase', letterSpacing: 0.8 },
+  dot: { position: 'absolute', top: -2, left: '58%', borderWidth: 2, borderColor: colors.ink, zIndex: 1, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' },
   soon: { position: 'absolute', top: -6, left: '54%', zIndex: 1, backgroundColor: colors.yellow, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 },
   soonPill: { backgroundColor: colors.yellow, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   end: { backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },
