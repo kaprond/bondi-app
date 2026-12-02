@@ -49,7 +49,7 @@ type Tab = 'feed' | 'pools' | 'create' | 'friends' | 'me';
 /** Launch: friend pools first. Flip to true to bring back the clip feed, posting and missions. */
 export const CLIPS_LIVE = true;
 const TABS: readonly (readonly [Tab, string, string])[] = CLIPS_LIVE
-  ? [['pools', 'pools', 'trophy'], ['feed', 'clips', 'play-circle'], ['friends', 'friends', 'people'], ['me', 'me', 'person-circle']]
+  ? [['pools', 'pools', 'trophy'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']]
   : [['pools', 'pools', 'trophy'], ['friends', 'friends', 'people'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']];
 const AGE_KEY = 'bondi.ageConfirmed';
 const INSTALL_KEY = 'bondi.installAsked';
@@ -337,7 +337,7 @@ function Shell() {
       <View style={{ flex: 1 }}>
         {tab === 'pools' && <PoolsScreen renderBar={renderBar} intent={poolIntent} openPool={openPool} openCrew={openCrew} onBalance={async () => setBalance(await api.getBalance())} />}
         {tab === 'create' && <CreatorScreen renderBar={renderBar} onBalance={setBalance} onBack={() => setTab('feed')} />}
-        {tab === 'friends' && <FriendsScreen renderBar={renderBar} onPoolWith={(friendId) => { setPoolIntent({ friendId, n: Date.now() }); setTab('pools'); }} />}
+        {tab === 'friends' && <FriendsScreen renderBar={renderBar} onBack={() => setTab('me')} onPoolWith={(friendId) => { setPoolIntent({ friendId, n: Date.now() }); setTab('pools'); }} />}
         {tab === 'me' && <ProfileScreen renderBar={renderBar} balance={balance} daily={daily} onClaim={claim} onFriends={() => setTab('friends')} onDeleted={accountDeleted} />}
         {!CLIPS_LIVE && tab === 'feed' && <ClipsSoon topInset={insets.top} onPools={() => setTab('pools')} onInvite={async () => {
           const r = await shareText(`come play LetsJam with me. friend pools with free coins, no cash. we both get 10 coins.`, inviteLink());
@@ -385,8 +385,8 @@ function Shell() {
 
       <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {TABS.map(([key, label, icon]) => {
-          const on = tab === key || (tab === 'create' && key === 'feed');
-          const dot = key === 'friends' ? incomingList().length : 0;
+          const on = tab === key || (tab === 'create' && key === 'feed') || (tab === 'friends' && key === 'me');
+          const dot = key === (CLIPS_LIVE ? 'me' : 'friends') ? incomingList().length : 0;
           const soon = !CLIPS_LIVE && key === 'feed';
           return (
             <Pressable key={key} onPress={() => { setTab(key); if (key !== 'pools') setPoolIntent(undefined); }} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={soon ? 'clips, coming soon' : undefined}>
