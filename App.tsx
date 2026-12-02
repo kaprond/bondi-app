@@ -222,8 +222,8 @@ function Shell() {
     if (!invite || ageOk !== true || setup) return;
     clearInviteFromUrl();
     if (invite.code === inviteCode() || invite.crew || invite.pool) return; // crew/pool links connect you themselves
-    const p = befriendInviter(invite.from, { request: true });
-    setToast({ id: Date.now(), text: LIVE ? `friend request sent to @${p.handle}` : `you and @${p.handle} are friends now` });
+    const p = befriendInviter(invite.from, { request: true, code: invite.code });
+    setToast({ id: Date.now(), text: `you and @${p.handle} are friends now 🤝` });
   }, [invite, ageOk]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The dared clip is gone from your feed when you already called it.
@@ -288,7 +288,7 @@ function Shell() {
     if (!invite) return;
     clearInviteFromUrl();
     if (invite.code === inviteCode()) return;
-    const p = befriendInviter(invite.from);
+    const p = befriendInviter(invite.from, { code: invite.code });
     try {
       setBalance(await api.redeemInvite(invite.code));
       setToast({ id: Date.now(), text: `+10 from @${p.handle}’s invite. you’re friends now` });

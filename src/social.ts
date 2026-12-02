@@ -198,10 +198,14 @@ export function syncMyStats(s: { calls: number; hitRate: number; bestStreak: num
  * Live: new players become friends through redeem_invite; players who already had an account
  * (`request: true`) send a friend request instead.
  */
-export function befriendInviter(handle: string, opts: { request?: boolean } = {}): Person {
+export function befriendInviter(handle: string, opts: { request?: boolean; code?: string } = {}): Person {
   const h = handle.trim().replace(/^@/, '').toLowerCase().slice(0, 20);
   if (LIVE) {
-    if (opts.request) remote('send_friend_request', { p_handle: h });
+    // Their invite link + you opening it = friends right away (connect_invite). Fallback: a request.
+    if (opts.code) {
+      ensureSession().then(() => rpc('connect_invite', { p_code: opts.code })).then(() => refreshSocial())
+        .catch(() => { if (opts.request) remote('send_friend_request', { p_handle: h }); });
+    } else if (opts.request) remote('send_friend_request', { p_handle: h });
     return Object.values(people).find((x) => x.id !== ME && x.handle === h)
       ?? { ...people.me, id: `u:${h}`, handle: h, name: h, emoji: '🙂', color: '#54B8CE', bio: '', city: '', stats: { calls: 0, hitRate: 0, poolsWon: 0, bestStreak: 0 } };
   }

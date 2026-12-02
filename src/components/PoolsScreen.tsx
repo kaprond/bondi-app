@@ -138,10 +138,7 @@ export function PoolsScreen({ renderBar, onBalance, intent, openPool, openCrew }
       </View></BlobHeader>
 
       <View style={styles.body}>
-        <FirstRun crews={crews} poolCount={pools.length} onFirstPool={(crew) => {
-          try { const c = randomChallenge({ crewMemberIds: crew.memberIds, city: me().city }); setView({ kind: 'create', draft: { ...c, crew: crew.name } }); }
-          catch { setView({ kind: 'create' }); }
-        }} />
+        <FirstRun pools={pools} onStart={(draft) => setView({ kind: 'create', draft })} />
         <PushOffer />
         {crews.length > 0 && <ChallengeCard onUse={(draft) => setView({ kind: 'create', draft })} />}
 
@@ -194,63 +191,53 @@ function Step({ n, done, title, children }: { n: number; done: boolean; title: s
 }
 
 /**
- * New players: make a crew → get people in via WhatsApp → first pool. Disappears once you've done
- * all three (or skipped). Steps tick off from real state, so it also works for people who arrive
- * through a crew/pool link and already have a crew.
+ * New players, step by step: 1) start a pool (we make the crew for you behind the scenes),
+ * 2) send it to friends. Whoever taps the link joins the pool, the crew and your friends list.
+ * Disappears once both are done (or skipped).
  */
-function FirstRun({ crews, poolCount, onFirstPool }: { crews: Crew[]; poolCount: number; onFirstPool: (c: Crew) => void }) {
+const STARTERS = [
+  { emoji: '⚽', question: 'who wins the next match we watch?', mode: 'custom' as const, outcomes: ['home', 'draw', 'away'] },
+  { emoji: '⏰', question: 'is someone late tonight?', mode: 'yesno' as const, outcomes: [] },
+  { emoji: '🍕', question: 'do we end up ordering pizza this weekend?', mode: 'yesno' as const, outcomes: [] },
+];
+function FirstRun({ pools, onStart }: { pools: Pool[]; onStart: (d?: Draft) => void }) {
   const [state, setState] = useState<{ shared?: boolean; hidden?: boolean } | null>(null);
-  const [name, setName] = useState('');
-  const [emoji, setEmoji] = useState(CREW_EMOJI[0]);
-  const [busy, setBusy] = useState(false);
-  const [inviting, setInviting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   useEffect(() => { AsyncStorage.getItem(FIRST_RUN_KEY).then((v) => setState(v ? JSON.parse(v) : {})).catch(() => setState({})); }, []);
   const remember = (patch: { shared?: boolean; hidden?: boolean }) => setState((s) => {
     const next = { ...s, ...patch };
     AsyncStorage.setItem(FIRST_RUN_KEY, JSON.stringify(next)).catch(() => {});
     return next;
   });
-
-  const crew = crews[0];
-  const step1 = !!crew;
-  const step2 = !!state?.shared || crews.some((c) => c.memberIds.length > 1);
-  const step3 = poolCount > 0;
-  if (!state || state.hidden || (step1 && step2 && step3)) return null;
-
-  async function make() {
-    setBusy(true); setError(null);
-    try { const c = await startCrew(name || `${me().name.split(' ')[0] || 'my'}’s crew`, emoji); track('crew_created', { first_run: true }); if (await shareCrew(c)) remember({ shared: true }); }
-    catch (e) { setError((e as Error).message); }
-    finally { setBusy(false); }
-  }
+  const mine = pools.find((p) => p.createdBy === ME && !p.id.startsWith('tmp-'));
+  const step1 = pools.length > 0;
+  const step2 = !!state?.shared || pools.some((p) => p.entries.some((e) => e.userId !== ME));
+  if (!state || state.hidden || (step1 && step2)) return null;
 
   return (
     <View style={styles.firstRun}>
       <View style={styles.between}>
-        <Eyebrow label="get your crew going" />
-        <Pressable onPress={() => { track('first_run_skipped', { step: !step1 ? 1 : !step2 ? 2 : 3 }); remember({ hidden: true }); }} hitSlop={10} accessibilityRole="button">
+        <Eyebrow label="how it works" />
+        <Pressable onPress={() => { track('first_run_skipped', { step: !step1 ? 1 : 2 }); remember({ hidden: true }); }} hitSlop={10} accessibilityRole="button">
           <T size={13} weight="bold" color={colors.muted}>skip</T>
         </Pressable>
       </View>
-      <Step n={1} done={step1} title={step1 ? `${crew.emoji} ${crew.name} is live` : 'name your crew'}>
-        <View style={styles.wrapRow}>
-          {CREW_EMOJI.map((e) => (
-            <Pressable key={e} onPress={() => setEmoji(e)} style={[styles.emojiPick, emoji === e && styles.emojiOn]} accessibilityRole="button" accessibilityState={{ selected: emoji === e }}><T size={20}>{e}</T></Pressable>
+      <Step n={1} done={step1} title={step1 ? 'pool started ✓' : 'pick something to call'}>
+        <T size={13} color={colors.muted}>a question your friends can bet free coins on. tap one or write your own.</T>
+        <View style={{ gap: 8 }}>
+          {STARTERS.map((t) => (
+            <Pressable key={t.question} style={styles.starter} accessibilityRole="button"
+              onPress={() => { haptic.tap(); onStart({ key: `starter:${t.emoji}`, category: '', emoji: t.emoji, question: t.question, mode: t.mode, outcomes: t.outcomes, memberIds: [], stake: 2, crew: '' }); }}>
+              <T size={20}>{t.emoji}</T><T weight="semi" color={colors.deep} style={{ flex: 1 }}>{t.question}</T>
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            </Pressable>
           ))}
         </View>
-        <TextInput style={styles.input} placeholder="house, padel boys, uni gang…" placeholderTextColor={colors.muted} value={name} onChangeText={(t) => { setName(t); setError(null); }} maxLength={24} />
-        {error && <T size={13} weight="semi" color={colors.orange}>{error}</T>}
-        <PillButton label="make it + invite on WhatsApp" busy={busy} onPress={make} icon={<Ionicons name="logo-whatsapp" size={18} color={colors.white} />} />
+        <PillButton label="write my own" variant="ghost" onPress={() => onStart()} icon={<Ionicons name="create-outline" size={18} color={colors.brand} />} />
       </Step>
-      <Step n={2} done={step2} title="get your people in">
-        <T size={13} color={colors.muted}>whoever taps your link lands straight in {crew?.name ?? 'your crew'}. you’re friends automatically.</T>
-        {crew && <PillButton label="invite people" variant="ghost" onPress={() => setInviting(true)} icon={<Ionicons name="person-add" size={18} color={colors.brand} />} />}
-        {crew && inviting && <InviteSheet crew={crew} onClose={() => setInviting(false)} onShared={() => remember({ shared: true })} />}
-      </Step>
-      <Step n={3} done={step3} title="start your first pool">
-        <T size={13} color={colors.muted}>we’ll suggest one. tweak it or roll the dice.</T>
-        {crew && <PillButton label="start a pool" onPress={() => onFirstPool(crew)} />}
+      <Step n={2} done={step2} title="send it to your friends">
+        <T size={13} color={colors.muted}>drop the link in your group chat. whoever taps it joins the pool and becomes your friend.</T>
+        {mine && <PillButton label="share on WhatsApp" onPress={async () => { if ((await sharePool(mine, 'first_run')) !== 'dismissed') remember({ shared: true }); }}
+          icon={<Ionicons name="logo-whatsapp" size={18} color={colors.white} />} />}
       </Step>
     </View>
   );
@@ -405,13 +392,24 @@ function CreatePool({ onDone, renderBar, draft }: { onDone: (id?: string) => voi
     } catch (e) { setError((e as Error).message); }
   }
 
-  function submit() {
+  const [making, setMaking] = useState(false);
+  async function submit() {
+    if (making) return;
     try {
       if (!question.trim()) throw new Error('write a question first.');
-      const p = store.create({ question: question.trim(), stake, options, subjectId: mode === 'members' ? undefined : subject, groupName: group, closesAt: deadlineFor(DEADLINES[deadline].key), repeat: canRepeat && weekly ? 'weekly' : undefined, forfeit: forfeit.trim() || undefined });
+      // First pool ever: make the crew for them behind the scenes. Friends join it through the pool link.
+      let groupName = crews.find((c) => c.name === group)?.name ?? crews[0]?.name;
+      if (!groupName) {
+        setMaking(true);
+        const c = await startCrew(`${(me().name || me().handle || 'my').split(' ')[0].toLowerCase()}’s crew`, '🎲');
+        track('crew_created', { auto: true });
+        groupName = c.name;
+      }
+      const p = store.create({ question: question.trim(), stake, options, subjectId: mode === 'members' ? undefined : subject, groupName, closesAt: deadlineFor(DEADLINES[deadline].key), repeat: canRepeat && weekly ? 'weekly' : undefined, forfeit: forfeit.trim() || undefined });
       haptic.success();
       onDone(p.id);
     } catch (e) { setError((e as Error).message); }
+    finally { setMaking(false); }
   }
 
   return (
@@ -445,10 +443,12 @@ function CreatePool({ onDone, renderBar, draft }: { onDone: (id?: string) => voi
         ))}
       </ScrollView>
 
-      <View style={styles.field}>
-        <T weight="bold" color={colors.deep}>crew</T>
-        <View style={styles.wrapRow}>{crews.map((g) => <Chip key={g.id} label={`${g.emoji} ${g.name}`} active={group === g.name} onPress={() => { setGroup(g.name); setPicked([]); setSubject(undefined); }} />)}</View>
-      </View>
+      {crews.length > 1 && (
+        <View style={styles.field}>
+          <T weight="bold" color={colors.deep}>crew</T>
+          <View style={styles.wrapRow}>{crews.map((g) => <Chip key={g.id} label={`${g.emoji} ${g.name}`} active={group === g.name} onPress={() => { setGroup(g.name); setPicked([]); setSubject(undefined); }} />)}</View>
+        </View>
+      )}
 
       <View style={styles.field}>
         <T weight="bold" color={colors.deep}>the question</T>
@@ -1209,6 +1209,7 @@ const styles = StyleSheet.create({
   miniChip: { borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)' },
   miniChipOn: { backgroundColor: colors.white, borderColor: colors.white },
   outcome: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.tint, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  starter: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.cloud, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 12 },
   firstRun: { backgroundColor: colors.card, borderRadius: radius.card, padding: 16, gap: 14, borderWidth: 2, borderColor: colors.brand, ...shadow.soft },
   step: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.royal, alignItems: 'center', justifyContent: 'center' },
