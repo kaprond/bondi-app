@@ -69,16 +69,22 @@ export async function finishSaveEmail(email: string, code: string): Promise<void
   await refreshAccount();
 }
 
+/** Apple's review team can't read our emails, so their demo account logs in with a fixed 6-digit code (its password). */
+const REVIEW_EMAIL = 'review@letsjamnow.com';
+
 /** Log in on a new device, step 1: code to an email that already has an account. */
 export async function startLogin(raw: string): Promise<string> {
   const email = cleanEmail(raw);
   if (!validEmail(email)) throw new Error('that doesn’t look like an email.');
+  if (email === REVIEW_EMAIL) return email;
   const { error } = await need().auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
   if (error) throw new Error(nice(error.message));
   return email;
 }
 export async function finishLogin(email: string, code: string): Promise<void> {
-  const { error } = await need().auth.verifyOtp({ email, token: code.trim(), type: 'email' });
+  const { error } = email === REVIEW_EMAIL
+    ? await need().auth.signInWithPassword({ email, password: code.trim() })
+    : await need().auth.verifyOtp({ email, token: code.trim(), type: 'email' });
   if (error) throw new Error(nice(error.message));
   await switched();
 }
