@@ -50,7 +50,7 @@ type Tab = 'feed' | 'pools' | 'create' | 'friends' | 'me';
 /** Launch: friend pools first. Flip to true to bring back the clip feed, posting and missions. */
 export const CLIPS_LIVE = true;
 const TABS: readonly (readonly [Tab, string, string])[] = CLIPS_LIVE
-  ? [['pools', 'pools', 'trophy'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']]
+  ? [['feed', 'clips', 'play-circle'], ['pools', 'pools', 'trophy'], ['me', 'me', 'person-circle']]
   : [['pools', 'pools', 'trophy'], ['friends', 'friends', 'people'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']];
 const AGE_KEY = 'bondi.ageConfirmed';
 const INSTALL_KEY = 'bondi.installAsked';
@@ -93,7 +93,7 @@ function Shell() {
   const [dare, setDare] = useState<Dare | null>(() => (CLIPS_LIVE ? readDare() : null));
   const [activeIndex, setActiveIndex] = useState(0);
   const [height, setHeight] = useState(0);
-  const [tab, setTab] = useState<Tab>('pools'); // crews first; the clip feed is one tap away
+  const [tab, setTab] = useState<Tab>(CLIPS_LIVE ? 'feed' : 'pools'); // clips are the main feature; invite links still open pools
   useEffect(() => { setScreen(tab); }, [tab]);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
@@ -128,7 +128,7 @@ function Shell() {
     if (e.kind === 'reload') {
       // switched accounts: start over with the new account's data
       if (Platform.OS === 'web') { try { (globalThis as { location?: Location }).location?.reload(); return; } catch { /* fall through */ } }
-      refreshSocial(); refreshPools(); api.getBalance().then(setBalance).catch(() => {}); setTab('pools');
+      refreshSocial(); refreshPools(); api.getBalance().then(setBalance).catch(() => {}); setTab(CLIPS_LIVE ? 'feed' : 'pools');
     }
   }), []);
 
