@@ -10,6 +10,7 @@ import { person, refreshSocial, removeFriend, toServer, type Person } from './so
  */
 
 export const REPORT_REASONS = [
+  'hate or slurs',
   'mean or bullying',
   'about someone who didn’t agree',
   'sexual or creepy',
@@ -68,6 +69,39 @@ export async function report(input: { poolId?: string; userId?: string; reason: 
     await rpc('report_content', { p_pool: input.poolId?.startsWith('tmp-') ? null : input.poolId ?? null, p_user: toServer(input.userId) ?? null, p_reason: input.reason });
   }
   toast('thanks. we’ll take a look within 24 hours.');
+}
+
+/* ---------- clips: flag a clip, block its creator ---------- */
+
+const HIDDEN_KEY = 'letsjam.hiddenClips';
+let hiddenClips = new Set<string>();
+let hiddenCreators = new Set<string>();
+AsyncStorage.getItem(HIDDEN_KEY).then((v) => {
+  if (!v) return;
+  const j = JSON.parse(v) as { clips?: string[]; creators?: string[] };
+  hiddenClips = new Set(j.clips ?? []); hiddenCreators = new Set(j.creators ?? []); emit();
+}).catch(() => {});
+const saveHidden = () => AsyncStorage.setItem(HIDDEN_KEY, JSON.stringify({ clips: [...hiddenClips], creators: [...hiddenCreators] })).catch(() => {});
+
+/** A clip you flagged, or any clip from a creator you blocked, is gone from your feed at once. */
+export const isClipHidden = (c: { id: string; creator: string }) => hiddenClips.has(c.id) || hiddenCreators.has(c.creator.toLowerCase());
+
+/** Clips made by LetsJam itself have no user behind them to block. */
+export const canBlockCreator = (creator: string) => !/^@?(letsjam|bondi)\.originals$/i.test(creator);
+
+export async function reportClip(clip: { id: string; creator: string }, reason: string, alsoBlock: boolean): Promise<void> {
+  if (LIVE) await rpc('report_clip', { p_clip: clip.id, p_reason: reason });
+  hiddenClips.add(clip.id);
+  if (alsoBlock) await blockClipCreator(clip, true);
+  saveHidden(); emit();
+  toast('thanks. it’s gone from your feed and we’ll review it within 24 hours.');
+}
+
+export async function blockClipCreator(clip: { id: string; creator: string }, quiet = false): Promise<void> {
+  hiddenCreators.add(clip.creator.toLowerCase());
+  saveHidden(); emit();
+  if (LIVE) { try { await rpc('block_clip_creator', { p_clip: clip.id }); } catch { /* still hidden on this device */ } }
+  if (!quiet) toast(`blocked ${clip.creator}. their clips are gone and we’ve been notified.`);
 }
 
 /**
