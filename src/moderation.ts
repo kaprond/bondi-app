@@ -11,7 +11,28 @@ const BLOCKED: { topic: string; words: RegExp }[] = [
   { topic: 'self-harm', words: /\b(self.?harm|suicid\w*|cut (him|her)self)\b/i },
 ];
 
+/**
+ * Slurs, hate, harassment and severe profanity (EN + NL). Same list as objectionable() in
+ * 0026_ugc_safety.sql, which the server enforces on every name, pool, comment, chat message and clip.
+ */
+const OBJECTIONABLE = new RegExp(
+  '\\b(n+i+g{2,}(e+r+|a+|a+h+|u+h+)[sz]?|f+a+g+(g+o+t+)?s?|r+e+t+a+r+d+(s|ed)?|k+i+k+e+s?|s+p+i+c+s?|c+h+i+n+k+s?|'
+  + 'w+e+t+b+a+c+k+s?|t+r+a+n+n+(y|ie)s?|d+y+k+e+s?|c+u+n+t+s?|w+h+o+r+e+s?|s+l+u+t+s?|'
+  + 'k+y+s|kill\\s+(your|ur)\\s*self|go\\s+die|'
+  + 'kanker\\w*|tering\\w*|mongool\\w*|hoer(en)?|flikker\\w*|neger(s)?|nikker\\w*|kut(wijf|marokkaan\\w*)|'
+  + 'heil\\s+hitler|sieg\\s+heil|white\\s+power)\\b', 'i');
+const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's' };
+
+/** True when text contains a slur, hate or abuse. Leetspeak (n1gg4, f4g) is caught too. */
+export function objectionable(text: string | undefined | null): boolean {
+  if (!text) return false;
+  return OBJECTIONABLE.test(text.toLowerCase().replace(/[013457@$]/g, (c) => LEET[c]));
+}
+
+export const OBJECTIONABLE_MESSAGE = 'that contains words that aren’t allowed on LetsJam.';
+
 export function blockedTopic(text: string): string | null {
+  if (objectionable(text)) return 'hate or abuse';
   for (const b of BLOCKED) if (b.words.test(text)) return b.topic;
   return null;
 }

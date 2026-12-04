@@ -30,7 +30,8 @@ import { refreshCreator } from './src/creatorState';
 import { ProfileScreen } from './src/components/ProfileScreen';
 import { FriendsScreen } from './src/components/FriendsScreen';
 import { SetupProfile } from './src/components/SetupProfile';
-import { LIVE, rpc } from './src/backend';
+import { ensureSession, LIVE, rpc } from './src/backend';
+import { isClipHidden, useBlocks } from './src/safety';
 import { befriendInviter, refreshSocial, friendList, incomingList, inviteCode, inviteLink, syncMyStats, useSocial } from './src/social';
 import { H, T } from './src/components/ui';
 import { TabIcon } from './src/components/TabIcon';
@@ -53,6 +54,7 @@ const TABS: readonly (readonly [Tab, string, string])[] = CLIPS_LIVE
   ? [['feed', 'clips', 'play-circle'], ['pools', 'pools', 'trophy'], ['me', 'me', 'person-circle']]
   : [['pools', 'pools', 'trophy'], ['friends', 'friends', 'people'], ['feed', 'clips', 'play-circle'], ['me', 'me', 'person-circle']];
 const AGE_KEY = 'bondi.ageConfirmed';
+const TERMS_KEY = 'letsjam.termsAccepted'; // terms of use (zero tolerance), asked once, also of people who joined before
 const INSTALL_KEY = 'bondi.installAsked';
 
 export default function App() {
@@ -74,7 +76,10 @@ function AppInner() {
 function Shell() {
   const insets = useSafeAreaInsets();
   const [ageOk, setAgeOk] = useState<boolean | null>(null);
+  const [termsOk, setTermsOk] = useState<boolean | null>(null);
   const [feed, setFeed] = useState<FeedClip[]>([]);
+  useBlocks(); // re-render when a clip is flagged or a creator blocked
+  const visibleFeed = feed.filter((c) => !isClipHidden(c));
   const [balance, setBalance] = useState(0);
   const [daily, setDaily] = useState<Daily | null>(null);
   const [showDaily, setShowDaily] = useState(false);
@@ -183,6 +188,7 @@ function Shell() {
 
   useEffect(() => {
     AsyncStorage.getItem(AGE_KEY).then((v) => setAgeOk(v === '1')).catch(() => setAgeOk(false));
+    AsyncStorage.getItem(TERMS_KEY).then((v) => setTermsOk(v === '1')).catch(() => setTermsOk(false));
     (async () => {
       setBalance(await api.getBalance());
       const f = await api.getFeed();
@@ -259,13 +265,13 @@ function Shell() {
       const dir = e.key === 'ArrowDown' || e.key === 'j' ? 1 : e.key === 'ArrowUp' || e.key === 'k' ? -1 : 0;
       if (!dir) return;
       e.preventDefault();
-      const to = Math.max(0, Math.min(feed.length, activeIndex + dir));
-      if (to < feed.length) listRef.current?.scrollToIndex({ index: to, animated: true });
+      const to = Math.max(0, Math.min(visibleFeed.length, activeIndex + dir));
+      if (to < visibleFeed.length) listRef.current?.scrollToIndex({ index: to, animated: true });
       else listRef.current?.scrollToEnd({ animated: true });
     };
     doc?.addEventListener('keydown', onKey);
     return () => doc?.removeEventListener('keydown', onKey);
-  }, [tab, feed.length, activeIndex]);
+  }, [tab, visibleFeed.length, activeIndex]);
 
   const placeBet = useCallback(async (clipId: string, choice: Side, stake: Stake) => {
     const r = await api.placeBet(clipId, choice, stake);
@@ -281,7 +287,12 @@ function Shell() {
     if (r.amount > 0) { setToast({ id: Date.now(), text: `+${r.amount} coins landed. let’s goooo` }); sfx.coins(); }
   };
 
+  const acceptTerms = () => {
+    setTermsOk(true); AsyncStorage.setItem(TERMS_KEY, '1').catch(() => {});
+    if (LIVE) ensureSession().then(() => rpc('accept_terms')).catch(() => {});
+  };
   const welcomeDone = async () => {
+    acceptTerms();
     setSound(true); setAgeOk(true); setSetup(true); AsyncStorage.setItem(AGE_KEY, '1').catch(() => {});
     // the swipe cards already showed how it works: no practice round, and no daily-coins pop-up on the very first open
     setShowDaily(false);
@@ -315,7 +326,8 @@ function Shell() {
       <T weight="semi" color={colors.white} style={{ textAlign: 'center' }}>everything’s deleted. close LetsJam and open it again if you ever want to start fresh.</T>
     </View>
   );
-  if (ageOk === null) return <View style={{ flex: 1, backgroundColor: colors.hero }} />;
+  if (ageOk === null || termsOk === null) return <View style={{ flex: 1, backgroundColor: colors.hero }} />;
+  if (ageOk && !termsOk) return <Welcome topInset={insets.top} bottomInset={insets.bottom} onAccept={acceptTerms} />;
   if (!ageOk) return <Welcome topInset={insets.top} bottomInset={insets.bottom} invitedBy={invite?.from} onAccept={welcomeDone} />;
 
   if (setup && warmup) return <WarmUp topInset={insets.top} bottomInset={insets.bottom} onDone={() => setWarmup(false)} />;
@@ -329,7 +341,7 @@ function Shell() {
 
   const renderBar = (tone: BarTone) => <TopBar tone={tone} topInset={insets.top} balance={balance} streak={streak} onCoins={() => setTab('me')}
     missions={CLIPS_LIVE ? { done: missionsDone, total: MISSIONS.length } : undefined} onMissions={() => setMissionsOpen(true)} />;
-  const next = (i: number) => { if (i + 1 < feed.length) listRef.current?.scrollToIndex({ index: i + 1 }); else setActiveIndex(feed.length); };
+  const next = (i: number) => { if (i + 1 < visibleFeed.length) listRef.current?.scrollToIndex({ index: i + 1 }); else setActiveIndex(visibleFeed.length); };
 
   const wide = Platform.OS !== 'web' && winW > 700;
   return (
@@ -349,7 +361,7 @@ function Shell() {
           {CLIPS_LIVE && height > 0 && (
             <FlatList
               ref={listRef}
-              data={feed}
+              data={visibleFeed}
               keyExtractor={(c) => c.id}
               pagingEnabled
               showsVerticalScrollIndicator={false}

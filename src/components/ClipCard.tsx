@@ -16,6 +16,7 @@ import { Dare, dareLink, dareName } from '../dare';
 import { shareText } from '../share';
 import { recordShare } from '../session';
 import { toast } from '../bus';
+import { ReportSheet } from './ReportSheet';
 
 type Phase = 'teaser' | 'betting' | 'reveal' | 'done';
 
@@ -42,6 +43,7 @@ export function ClipCard({ clip, dare, active, height, topInset, balance, placeB
   const { streak } = useStats();
   const progress = useRef(new Animated.Value(0)).current;
   const soundOn = useSound();
+  const [reporting, setReporting] = useState(false);
   const flash = useRef(new Animated.Value(0)).current;
   const dim = useRef(new Animated.Value(0)).current;
   const player = useVideoPlayer(clip.teaserUrl, (p) => { p.loop = false; p.muted = true; p.timeUpdateEventInterval = 0.1; });
@@ -145,6 +147,10 @@ export function ClipCard({ clip, dare, active, height, topInset, balance, placeB
         <T size={10} weight="bold" color={colors.white}>dare</T>
       </Pressable>
 
+      <Pressable onPress={() => { player.pause(); setReporting(true); }} style={[styles.sound, { top: topInset + 170 }]} accessibilityRole="button" accessibilityLabel="report this clip or block its creator" hitSlop={10}>
+        <Ionicons name="flag" size={16} color={colors.white} />
+      </Pressable>
+
       <View style={[styles.progressTrack, { top: topInset + 58 }]}>
         <Animated.View style={[styles.progressFill, { backgroundColor: barColor, width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
       </View>
@@ -179,6 +185,7 @@ export function ClipCard({ clip, dare, active, height, topInset, balance, placeB
       {phase === 'done' && result && pick && (
         <ResultOverlay clip={clip} result={result} stake={pick.stake} streak={streak} dare={dare} onDare={sendDare} onNext={onNext} onReplay={replay} />
       )}
+      {reporting && <ReportSheet clip={{ id: clip.id, creator: clip.creator }} onClose={() => { setReporting(false); if (active) player.play(); }} />}
     </View>
   );
 }

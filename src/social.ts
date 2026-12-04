@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { objectionable, OBJECTIONABLE_MESSAGE } from './moderation';
 import { onHydrate, save } from './persist';
 import { LIVE, rpc, sb, ensureSession } from './backend';
 import { toast } from './bus';
@@ -177,6 +178,7 @@ export function updateProfile(patch: Partial<Pick<Person, 'name' | 'handle' | 'b
     patch.handle = h;
   }
   if (patch.name !== undefined && !patch.name.trim()) throw new Error('add a name.');
+  if (objectionable([patch.name, patch.handle, patch.bio, patch.city].filter(Boolean).join(' '))) throw new Error(OBJECTIONABLE_MESSAGE);
   if (patch.bio !== undefined && patch.bio.length > 80) throw new Error('keep your bio under 80 characters.');
   people.me = { ...people.me, ...patch, name: (patch.name ?? people.me.name).trim().toLowerCase() };
   emit();
@@ -250,6 +252,7 @@ export const crewByName = (name: string) => crews.find((c) => c.name === name);
 export function createCrew(name: string, emoji: string, memberIds: string[]): Crew {
   const n = name.trim().toLowerCase();
   if (!n) throw new Error('give your crew a name.');
+  if (objectionable(n)) throw new Error(OBJECTIONABLE_MESSAGE);
   if (crews.some((c) => c.name === n)) throw new Error('you already have a crew with that name.');
   const notFriends = memberIds.filter((m) => !friends.has(m));
   if (notFriends.length) throw new Error('you can only add friends to a crew.');
@@ -267,6 +270,7 @@ export function createCrew(name: string, emoji: string, memberIds: string[]): Cr
 export async function startCrew(name: string, emoji: string): Promise<Crew> {
   const n = name.trim().toLowerCase();
   if (!n) throw new Error('give your crew a name.');
+  if (objectionable(n)) throw new Error(OBJECTIONABLE_MESSAGE);
   if (crews.some((c) => c.name === n)) throw new Error('you already have a crew with that name.');
   if (!LIVE) {
     const c: Crew = { id: `crew-${Date.now()}`, name: n, emoji, memberIds: [ME, ...[...friends].slice(0, 3)] };
